@@ -2549,6 +2549,7 @@
         }
 
         var BRACKET_API = 'https://courtbit-api-production.up.railway.app/api';
+        var bracketPreviewCache = {};
 
         function generarBracketPreview(clasificados, numGrupos) {
             if (clasificados < 2) return '';
@@ -2557,16 +2558,25 @@
             var fallbackHtml = renderBracketFallback(clasificados, numGrupos);
             dom.previewBracket.innerHTML = fallbackHtml;
 
-            // Try to upgrade with server-side anti-rematch seeding
-            if (numGrupos >= 2) {
-                fetch(BRACKET_API + '/brackets/preview-template?groups=' + numGrupos + '&advancing=2')
-                    .then(function(res) { if (!res.ok) throw new Error(); return res.json(); })
-                    .then(function(data) {
-                        if (data && data.r1Matches) {
-                            dom.previewBracket.innerHTML = renderBracketFromAPI(data);
-                        }
-                    })
-                    .catch(function() { /* keep fallback */ });
+            // Try to upgrade with server-side anti-rematch seeding. El API
+            // acepta de 2 a 16 grupos (400 fuera de rango), y el cuadro solo
+            // depende de numGrupos: el slider de margen no debe volver a
+            // pedirlo (ráfagas de ~47/min el 19-oct-2026).
+            if (numGrupos >= 2 && numGrupos <= 16) {
+                var cached = bracketPreviewCache[numGrupos];
+                if (cached) {
+                    dom.previewBracket.innerHTML = renderBracketFromAPI(cached);
+                } else {
+                    fetch(BRACKET_API + '/brackets/preview-template?groups=' + numGrupos + '&advancing=2')
+                        .then(function(res) { if (!res.ok) throw new Error(); return res.json(); })
+                        .then(function(data) {
+                            if (data && data.r1Matches) {
+                                bracketPreviewCache[numGrupos] = data;
+                                dom.previewBracket.innerHTML = renderBracketFromAPI(data);
+                            }
+                        })
+                        .catch(function() { /* keep fallback */ });
+                }
             }
 
             return fallbackHtml;

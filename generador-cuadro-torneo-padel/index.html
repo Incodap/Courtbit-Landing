@@ -640,7 +640,7 @@
             requestAnimationFrame(drawConnectors);
 
             // Upgrade with API
-            if (numGrupos >= 2) {
+            if (numGrupos >= 2 && numGrupos <= 16) { // el API acepta 2..16 grupos (400 fuera de rango)
                 fetch(BRACKET_API + '/brackets/preview-template?groups=' + numGrupos + '&advancing=' + avanzan)
                     .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
                     .then(function(data) {
