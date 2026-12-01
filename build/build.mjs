@@ -32,7 +32,6 @@ const PAGES = [
   { slug: 'competencias', activeNavKey: 'competencias' },
   { slug: 'reservas', activeNavKey: 'clubes' },
   { slug: 'academias', activeNavKey: 'academias' },
-  { slug: 'pricing', activeNavKey: 'pricing' },
   // empezar is a noindex, single-purpose signup/lead-capture page — deliberately
   // minimal chrome (no product nav, one-line footer) to keep the funnel
   // focused. That's not drift to fix; it's a different kind of page. Its own
@@ -177,6 +176,11 @@ function buildPage(page, locale) {
 // perder enlaces externos ni lo que ya estaba indexado.
 const REDIRECTS = [
   { from: 'clubes', to: 'reservas' }, // 2026-10-08: la página de reservas vivía en /clubes/
+  // 2026-12-01: CourtBit ya no publica precios; la venta va por demo en WhatsApp.
+  { from: 'pricing', to: '', copy: {
+    es: { title: 'CourtBit · Tecnología deportiva para clubes de pádel', moved: 'Esta página se movió a' },
+    en: { title: 'CourtBit · Sports technology for padel clubs', moved: 'This page moved to' },
+  } },
 ];
 const REDIRECT_COPY = {
   es: { title: 'Reservas para clubes de pádel | CourtBit', moved: 'Esta página se movió a' },
@@ -185,7 +189,7 @@ const REDIRECT_COPY = {
 
 function buildRedirect(redirect, locale) {
   const to = pagePath(redirect.to, locale);
-  const copy = REDIRECT_COPY[locale];
+  const copy = (redirect.copy || REDIRECT_COPY)[locale];
   const html = `<!DOCTYPE html>
 <html lang="${locale}">
 <head>

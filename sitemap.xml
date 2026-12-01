@@ -70,22 +70,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.courtbit.com.mx/pricing/</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.courtbit.com.mx/pricing/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.courtbit.com.mx/en/pricing/"/>
-    <lastmod>2026-09-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.courtbit.com.mx/en/pricing/</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.courtbit.com.mx/pricing/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.courtbit.com.mx/en/pricing/"/>
-    <lastmod>2026-09-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.courtbit.com.mx/como-organizar-torneo-padel/</loc>
     <lastmod>2026-09-12</lastmod>
     <changefreq>monthly</changefreq>
