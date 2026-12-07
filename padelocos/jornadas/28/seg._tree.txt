@@ -1,7 +1,7 @@
-:HL["/padelocos/estatico/static/chunks/79ae6215e76a0f60.css","style"]
+:HL["/padelocos/estatico/static/chunks/39e9bf6244264655.css","style"]
 :HL["/padelocos/estatico/static/media/21ca8f3f56c22ca2-s.p.158762cf.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/padelocos/estatico/static/media/30fd09fbaafebc17-s.p.69f35966.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/padelocos/estatico/static/media/caa3a2e1cccd8315-s.p.3b6cae6d.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/padelocos/assets/courtbit/courtbit.svg","image"]
 :HL["/padelocos/assets/courtbit/courtbit-blanco.svg","image"]
-0:{"buildId":"NPuVMw1FRnSCCVIKIu5KR","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"jornadas","paramType":null,"paramKey":"jornadas","hasRuntimePrefetch":false,"slots":{"children":{"name":"n","paramType":"d","paramKey":"28","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
+0:{"buildId":"l9z757BiptLUH2rp62oDC","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"jornadas","paramType":null,"paramKey":"jornadas","hasRuntimePrefetch":false,"slots":{"children":{"name":"n","paramType":"d","paramKey":"28","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}

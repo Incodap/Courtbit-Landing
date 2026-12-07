@@ -1,4 +1,4 @@
 1:"$Sreact.fragment"
 2:I[39756,["/padelocos/estatico/static/chunks/ff1a16fafef87110.js","/padelocos/estatico/static/chunks/d2be314c3ece3fbe.js"],"default"]
 3:I[37457,["/padelocos/estatico/static/chunks/ff1a16fafef87110.js","/padelocos/estatico/static/chunks/d2be314c3ece3fbe.js"],"default"]
-0:{"buildId":"NPuVMw1FRnSCCVIKIu5KR","rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"loading":null,"isPartial":false}
+0:{"buildId":"l9z757BiptLUH2rp62oDC","rsc":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"loading":null,"isPartial":false}
