@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Newsreader:ital,opsz,wght@1,6..72,400..600&display=swap" rel="stylesheet">
 <style>
-/* Sitio de evento: fondo nocturno del campo, rojo Atlas para lo que se gana y verde pasto para lo que pasa en vivo. */
+/* Sitio de evento con los colores del Atlas: negro de fondo, rojo para lo que importa y blanco para lo nuevo. El verde queda solo en el campo. */
 :root{
   color-scheme:dark;
-  --noche:#07160f; --noche-2:#0d2418; --campo:#163a28; --tinta:#121314; --papel:#f4f3ef; --rojo:#d11a33; --pasto:#a6dc6c; --oro:#e8c46a;
+  --noche:#0b0b0c; --noche-2:#141415; --campo:#1d1d1f; --tinta:#0b0b0c; --papel:#f5f4f2; --rojo:#d0112b; --pasto:#ffffff; --oro:#e8c46a;
   --tenue:rgba(255,255,255,.7); --linea:rgba(255,255,255,.15); --linea-o:rgba(18,19,20,.14); --gris:#5d6063;
   --fuente:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif; --cursiva:'Newsreader',Georgia,serif; --ancho:1180px;
 }
@@ -33,7 +33,7 @@ h1 em,h2 em,h3 em{font-family:var(--cursiva);font-weight:500;font-stretch:100%}
 .btn:hover{background:#b01229;transform:translateY(-1px)}
 .btn.claro{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(6px)}
 .btn.claro:hover{background:rgba(255,255,255,.2)}
-.btn.verde{background:var(--pasto);color:var(--tinta)}.btn.verde:hover{background:#b9ea82}
+.btn.verde{background:#fff;color:var(--tinta)}.btn.verde:hover{background:#e9e9e9}
 section{padding:clamp(64px,9vw,116px) 0}
 .intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:end;margin-bottom:44px}
 .intro p{color:var(--tenue);max-width:46ch}
@@ -41,8 +41,8 @@ section{padding:clamp(64px,9vw,116px) 0}
 .clara .intro p{color:var(--gris)}
 
 .aviso{background:#000;font-size:.8rem;padding:8px 0;color:rgba(255,255,255,.72)}
-.aviso b{color:var(--pasto)}
-header{position:sticky;top:0;z-index:20;background:rgba(7,22,15,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.aviso b{color:#fff}
+header{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.94);backdrop-filter:blur(10px);border-bottom:3px solid var(--rojo)}
 header .cont{display:flex;align-items:center;gap:26px;height:72px}
 .marca{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-stretch:115%;letter-spacing:.02em;text-transform:uppercase;font-size:.92rem;line-height:1.05}
 .marca i{width:40px;height:40px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;font-style:normal;font-size:1rem;flex:none;font-variant-numeric:tabular-nums}
@@ -52,9 +52,9 @@ nav a{text-decoration:none;font-weight:650;font-size:.9rem;padding:6px 0;border-
 nav a:hover{border-bottom-color:var(--rojo)}
 header .btn{padding:10px 18px;font-size:.9rem}
 
-.portada{position:relative;padding:0;overflow:hidden;background:#06281b}
+.portada{position:relative;padding:0;overflow:hidden;background:#0b0b0c}
 .portada img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 60%}
-.portada::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,18,12,.94) 0%,rgba(4,18,12,.62) 44%,rgba(4,18,12,.05) 76%),linear-gradient(0deg,rgba(7,22,15,1),rgba(7,22,15,0) 34%)}
+.portada::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,9,.94) 0%,rgba(8,8,9,.62) 44%,rgba(8,8,9,.05) 76%),linear-gradient(0deg,rgba(11,11,12,1),rgba(11,11,12,0) 34%)}
 .portada .cont{position:relative;z-index:1;min-height:min(88vh,800px);display:flex;flex-direction:column;justify-content:flex-end;gap:24px;padding-top:110px;padding-bottom:40px}
 .edicion{display:flex;align-items:baseline;gap:14px}
 .edicion b{font-size:clamp(4.5rem,13vw,10rem);font-weight:800;font-stretch:120%;line-height:.82;color:transparent;-webkit-text-stroke:2px var(--rojo);letter-spacing:-.03em}
@@ -71,7 +71,7 @@ header .btn{padding:10px 18px;font-size:.9rem}
 /* hole in one */
 .hio{background:var(--noche-2)}
 .tablero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:stretch}
-.plano{background:#0a1d14;border-radius:20px;padding:14px;border:1px solid var(--linea);display:grid;align-items:center}
+.plano{background:#101011;border-radius:20px;padding:14px;border:1px solid var(--linea);display:grid;align-items:center}
 .plano svg{width:100%;height:auto;display:block}
 .ficha{background:var(--campo);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:18px;border:1px solid var(--linea)}
 .pares{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -81,7 +81,7 @@ header .btn{padding:10px 18px;font-size:.9rem}
 .pares button[aria-pressed="true"]{background:var(--pasto);color:var(--tinta);border-color:var(--pasto)}
 .pares button[aria-pressed="true"] small{color:rgba(18,19,20,.65)}
 .ficha h3{font-size:2.3rem}
-.ficha h3 em{color:var(--pasto)}
+.ficha h3 em{color:var(--rojo)}
 .premios{list-style:none;padding:0;display:flex;flex-direction:column}
 .premios li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--linea);font-weight:650;font-size:1.05rem}
 .premios li i{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--oro);color:var(--oro);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
@@ -115,7 +115,7 @@ header .btn{padding:10px 18px;font-size:.9rem}
 .escena .pc{border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);border:1px solid var(--linea);width:86%}
 .escena .cel{position:absolute;right:0;bottom:0;width:21%;min-width:150px;border-radius:26px;overflow:hidden;border:7px solid #000;box-shadow:0 24px 50px rgba(0,0,0,.6);background:#000}
 .puntos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:40px}
-.puntos div{border-top:2px solid var(--pasto);padding-top:14px}
+.puntos div{border-top:2px solid var(--rojo);padding-top:14px}
 .puntos b{display:block;font-size:1.08rem;margin-bottom:4px}
 .puntos p{color:var(--tenue);font-size:.93rem}
 
@@ -127,11 +127,12 @@ header .btn{padding:10px 18px;font-size:.9rem}
 .estado i{width:10px;height:10px;border-radius:50%;background:#fff}
 form.sol{background:#fff;color:var(--tinta);border-radius:22px;padding:26px;display:grid;gap:14px;color-scheme:light}
 form.sol h3{font-size:1.3rem}
+form.sol .nuevo{background:var(--rojo);color:#fff}
 form.sol label{display:grid;gap:6px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gris)}
 form.sol input,form.sol select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--linea-o);background:var(--papel);color:var(--tinta);text-transform:none;letter-spacing:0;font-weight:500}
 form.sol .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 form.sol .btn{width:100%;background:var(--tinta)}
-form.sol .res{font-size:.9rem;color:var(--campo);font-weight:650;min-height:1.3em}
+form.sol .res{font-size:.9rem;color:var(--rojo);font-weight:650;min-height:1.3em}
 
 /* patrocinadores */
 .titulares{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
@@ -145,8 +146,8 @@ form.sol .res{font-size:.9rem;color:var(--campo);font-weight:650;min-height:1.3e
 /* noticias */
 .notas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .nota-c{border:1px solid var(--linea);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;text-decoration:none;background:var(--noche-2);transition:border-color .2s}
-.nota-c:hover{border-color:var(--pasto)}
-.nota-c time{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pasto)}
+.nota-c:hover{border-color:var(--rojo)}
+.nota-c time{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rojo)}
 .nota-c h3{font-size:1.25rem;font-stretch:106%;letter-spacing:0;line-height:1.2}
 .nota-c p{color:var(--tenue);font-size:.95rem}
 .nota-c span{margin-top:auto;font-weight:750;font-size:.85rem;letter-spacing:.08em}
@@ -171,7 +172,7 @@ footer .fin{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;b
   body{font-size:16px}
   .cont{padding:0 18px}
   .portada .cont{min-height:84vh;padding-top:80px}
-  .portada::after{background:linear-gradient(0deg,rgba(7,22,15,1) 0%,rgba(4,18,12,.8) 55%,rgba(4,18,12,.3) 100%)}
+  .portada::after{background:linear-gradient(0deg,rgba(11,11,12,1) 0%,rgba(8,8,9,.8) 55%,rgba(8,8,9,.3) 100%)}
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cifras div:nth-child(3){padding-left:0;border-left:0}
   .cifras div:nth-child(n+3){border-top:1px solid var(--linea);margin-top:16px}
@@ -332,7 +333,7 @@ const PREMIOS = {
     const g = pon('g', { style: 'cursor:pointer' }, capa);
     const halo = pon('circle', { cx: fin[0], cy: fin[1], r: 60, fill: 'none', stroke: '#e8c46a', 'stroke-width': 4, opacity: 0 }, g);
     pon('path', { d: 'M' + h.p.map((q) => q.join(',')).join('L'), fill: 'none', stroke: '#fff', 'stroke-width': 4, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round' }, g);
-    const punto = pon('circle', { cx: h.p[0][0], cy: h.p[0][1], r: 30, fill: '#d11a33' }, g);
+    const punto = pon('circle', { cx: h.p[0][0], cy: h.p[0][1], r: 30, fill: '#d0112b' }, g);
     const t = pon('text', { x: h.p[0][0], y: h.p[0][1] + 11, 'text-anchor': 'middle', 'font-size': 31, 'font-weight': 800, 'font-family': 'Archivo, sans-serif', fill: '#fff' }, g); t.textContent = h.n;
     pon('line', { x1: fin[0], y1: fin[1], x2: fin[0], y2: fin[1] - 40, stroke: '#fff', 'stroke-width': 3.5 }, g);
     pon('path', { d: `M${fin[0]},${fin[1] - 40}l24,8l-24,8z`, fill: '#e8c46a' }, g);
@@ -341,7 +342,7 @@ const PREMIOS = {
   const caja = $('#pares');
   for (const n of [4, 7, 14, 17]) { const b = document.createElement('button'); b.innerHTML = `<small>Hoyo</small><b>${n}</b>`; b.addEventListener('click', () => elige(n)); caja.appendChild(b); H[n].b = b; }
   function elige(n) {
-    for (const k in H) { const s = +k === n, x = H[k]; x.b.setAttribute('aria-pressed', s); x.halo.setAttribute('opacity', s ? 1 : 0); x.punto.setAttribute('fill', s ? '#a6dc6c' : '#d11a33'); x.t.setAttribute('fill', s ? '#121314' : '#fff'); if (s) capa.appendChild(x.g); }
+    for (const k in H) { const s = +k === n, x = H[k]; x.b.setAttribute('aria-pressed', s); x.halo.setAttribute('opacity', s ? 1 : 0); x.punto.setAttribute('fill', s ? '#ffffff' : '#d0112b'); x.t.setAttribute('fill', s ? '#121314' : '#fff'); if (s) capa.appendChild(x.g); }
     const h = H[n].h; $('#h-t').innerHTML = `Hoyo <em>${n}</em>`; $('#h-s').textContent = `Par 3 · ${h.yd} yardas`;
     $('#h-p').innerHTML = PREMIOS[n].map((p, i) => `<li class="${p.startsWith('$') ? 'gordo' : ''}"><i>${i + 1}</i>${p}</li>`).join('');
     $('#h-n').textContent = 'Premios publicados para la edición 55. Imágenes ilustrativas. Yardas aproximadas, medidas sobre el plano.';
