@@ -157,6 +157,20 @@ details p small{display:block;margin-top:6px;color:var(--tenue)}
 .carga{position:absolute;inset:0;display:grid;place-items:center;color:var(--tenue);font-weight:650;pointer-events:none}
 
 .zona{display:none}
+#busca{display:none;align-items:center;gap:10px;margin:14px 16px 0;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.2);flex:none}
+#busca.ver{display:flex}
+#busca:focus-within{border-color:var(--lima)}
+#busca svg{width:18px;height:18px;color:var(--tenue);flex:none}
+#busca input{flex:1;min-width:0;padding:11px 0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px}
+#busca input::placeholder{color:rgba(255,255,255,.5)}
+#busca input::-webkit-search-cancel-button{display:none}
+#busca button{width:30px;height:30px;border-radius:50%;font-size:1.3rem;line-height:1;color:var(--tenue);flex:none}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 6px;border-bottom:1px solid var(--linea);width:100%;text-align:left}
+button.res:hover{background:var(--panel-2)}
+.res b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res small{display:flex;align-items:center;gap:6px;color:var(--tenue);font-size:.82rem}
+.res small i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.res .par{font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums}
 .tabs svg{display:none}
 @media (max-width:860px){
   .cab{left:12px;top:calc(12px + env(safe-area-inset-top));gap:5px;max-width:calc(100% - 76px)}.cab svg{height:15px}
@@ -319,6 +333,7 @@ details p small{display:block;margin-top:6px;color:var(--tenue)}
       <div class="sub"><span class="chip vivo"><i></i>En vivo</span><span class="chip">Demostración<span class="largo"> · datos simulados</span></span></div>
     </div>
     <div class="ctrl">
+      <button id="b-busca" aria-label="Buscar jugador"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="m10.4 10.4 3.4 3.4"/></svg><span>Buscar jugador</span></button>
       <button id="b-campo" aria-label="Campo completo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5 6 3l4 1.5L14 3v8.5L10 13l-4-1.5L2 13z"/><path d="M6 3v8.5M10 4.5V13"/></svg><span>Campo completo</span></button>
       <button id="b-yo" aria-label="Mi ubicación"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.4" fill="currentColor"/><circle cx="8" cy="8" r="5.6"/></svg><span>Mi ubicación</span></button>
       <button id="b-carro" aria-label="Carrito bar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10V6.5h8l3 2V10z"/><circle cx="4.8" cy="11.2" r="1.3"/><circle cx="11" cy="11.2" r="1.3"/><path d="M3 6.5V4h6.5v2.5"/></svg><span>Carrito bar</span></button>
@@ -336,6 +351,7 @@ details p small{display:block;margin-top:6px;color:var(--tenue)}
       <button role="tab" data-tab="carrito" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v-5h11l5 3v2z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M5 10V6h9v4"/></svg>Carrito bar</button>
       <button role="tab" data-tab="reglas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Reglas</button>
     </nav>
+    <form id="busca" role="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 4 4"/></svg><input id="q" type="search" placeholder="Buscar jugador" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Buscar jugador por nombre"><button type="button" id="q-x" aria-label="Borrar búsqueda" hidden>×</button></form>
     <div id="vista"></div>
   </aside>
 </div>
@@ -629,6 +645,9 @@ const JUG = [], GRUPOS = [];
   }
 }
 const YO = GRUPOS.find((g) => g.cat.id === 'b').jug[0];
+YO.nom = 'David Mercado';
+GRUPOS.find((g) => g.cat.id === 'a').jug[0].nom = 'Alfredo Barba';
+GRUPOS.find((g) => g.cat.id === 'aa').jug[0].nom = 'Manuel Serrano';
 const CLUB = (() => { const e = C.edificios.filter((x) => x.t === 'club').sort((a, b) => b.a - a.a)[0]; const p = pares(e.p); return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]; })();
 const PRACTICA = (() => { const p = pares(C.practica[0] || []); return p.length ? [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length] : null; })();
 
@@ -775,7 +794,8 @@ medida(); vistaCampo(0);
 
 // ---------- panel ----------
 const vista = $('#vista');
-const ui = { tab: 'marcadores', cat: YO.cat.id, jug: null, grupo: null, hoyo: null };
+const ui = { tab: 'marcadores', cat: YO.cat.id, jug: null, grupo: null, hoyo: null, q: '' };
+const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const pedido = { cant: {}, estado: null, total: 0, n: 0, eta: 0, hoyo: 0 };
 const MENU = [
   { id: 'cerveza', n: 'Cerveza', d: 'Lata 355 ml', p: 70 }, { id: 'michelada', n: 'Michelada', d: 'Vaso preparado', p: 95 },
@@ -800,7 +820,15 @@ function filaJug(x, cat) {
   return `<button class="fila${j === YO ? ' mia' : ''}" data-jug="${j.i}"><span class="pos">${x.emp ? 'T' : ''}${x.pos}</span><span class="nom">${esc(j.nom)}${j === YO ? '<span class="tu">TÚ</span>' : ''}</span>` +
     (cat.stb ? `<span class="par pts">${x.pts}</span><span class="num">${hoyos}</span><span class="num">${x.golpes || '–'}</span>` : `<span class="par ${clsPar(x.dif)}">${x.n ? alPar(x.dif) : '–'}</span><span class="num">${hoyos}</span><span class="num">${x.golpes || '–'}</span>`) + `</button>`;
 }
+function vBusqueda() {
+  const q = llano(ui.q), ps = q.split(/\s+/);
+  const r = JUG.filter((j) => { const n = llano(j.nom); return ps.every((p) => n.split(' ').some((w) => w.startsWith(p)) || n.includes(q)); });
+  if (!r.length) return `<p class="nota">Nadie con ese nombre en el torneo. Prueba con el apellido o con menos letras.</p>`;
+  return `<p class="nota">${r.length} ${r.length === 1 ? 'jugador' : 'jugadores'}. Toca uno para verlo en el mapa.</p><div>${r.map((j) => { const e = estado(j.g), t = total(j);
+    return `<button class="res" data-jug="${j.i}"><span><b>${esc(j.nom)}${j === YO ? '<span class="tu">TÚ</span>' : ''}</b><small style="--c:${j.cat.c}"><i></i>Categoría ${j.cat.n} · ${e.fin ? 'terminó su ronda' : `hoyo ${e.hoyo.n}, ${e.f > .8 ? 'en el green' : e.f < .1 ? 'en el tee' : 'en el fairway'}`}</small></span><span class="par ${j.cat.stb ? 'pts' : clsPar(t.dif)}">${j.cat.stb ? t.pts + ' pts' : t.n ? alPar(t.dif) : '–'}</span></button>`; }).join('')}</div>`;
+}
 function vMarcadores() {
+  if (ui.q.trim()) return vBusqueda();
   const cat = CATS.find((c) => c.id === ui.cat), f = tabla(cat);
   return `<div class="cats">${CATS.map((c) => `<button data-cat="${c.id}" aria-pressed="${c === cat}" style="--c:${c.c}"><i></i>${c.n}</button>`).join('')}</div>
   <p class="nota">${cat.stb ? 'Stableford por puntos' : 'Stroke play, sin ventaja'} · ${cat.r} · ${f.length} jugadores</p>
@@ -885,6 +913,7 @@ function pinta(conservar) {
   vista.innerHTML = ui.tab === 'marcadores' ? (ui.jug != null ? vJugador() : ui.grupo != null ? vGrupo() : vMarcadores()) : ui.tab === 'hoyos' ? (ui.hoyo ? vHoyo() : vHoyos()) : ui.tab === 'carrito' ? vCarrito() : vReglas();
   if (conservar) { vista.scrollTop = y; vista.querySelectorAll('details').forEach((d, i) => { d.open = !!abiertos[i]; }); } else vista.scrollTop = 0;
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === ui.tab));
+  $('#busca').classList.toggle('ver', ui.tab === 'marcadores' && ui.jug == null && ui.grupo == null); $('#q-x').hidden = !ui.q;
   HOYOS.forEach((h) => h.mk.el.classList.toggle('sel', ui.tab === 'hoyos' && ui.hoyo === h.n));
   const gSel = ui.tab === 'marcadores' ? (ui.jug != null ? JUG[ui.jug].g : ui.grupo != null ? GRUPOS[ui.grupo] : null) : null;
   GRUPOS.forEach((g) => g.mk.el.classList.toggle('sel', g === gSel));
@@ -904,7 +933,7 @@ document.querySelector('.tabs').addEventListener('click', (ev) => {
 vista.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.cat) { ui.cat = d.cat; pinta(true); }
-  else if (d.jug) abrir({ tab: 'marcadores', jug: +d.jug });
+  else if (d.jug) { if (esMovil() && hoja === 'max') ponHoja('medio'); abrir({ tab: 'marcadores', jug: +d.jug }); }
   else if (d.hoyo) abrir({ tab: 'hoyos', hoyo: +d.hoyo });
   else if (d.act === 'atras') { abrir({ tab: ui.tab }); vistaCampo(); }
   else if (d.act === 'ver-grupo') { if (hoja === 'max') ponHoja('medio'); irAGrupo(GRUPOS[+d.g]); }
@@ -922,6 +951,11 @@ vista.addEventListener('submit', (ev) => {
   chat.push({ de: 'yo', t }); pinta(true); $('#msj-juez').focus();
   setTimeout(() => { chat.push({ de: 'juez', t: `Recibido. Voy para el hoyo ${estado(YO.g).hoyo.n}; mientras llego, no levantes ni muevas la bola.` }); if (ui.tab === 'reglas') { const v = $('#msj-juez').value; pinta(true); $('#msj-juez').value = v; } }, 2200);
 });
+$('#q').addEventListener('input', (ev) => { ui.q = ev.target.value; pinta(false); });
+$('#q').addEventListener('focus', () => { if (esMovil()) ponHoja('max'); });
+$('#busca').addEventListener('submit', (ev) => { ev.preventDefault(); const b = vista.querySelector('.res'); if (b) { $('#q').blur(); b.click(); } });
+$('#q-x').addEventListener('click', () => { ui.q = ''; $('#q').value = ''; pinta(false); $('#q').focus(); });
+$('#b-busca').addEventListener('click', () => { abrir({ tab: 'marcadores' }); if (esMovil()) ponHoja('max'); $('#q').focus(); $('#q').select(); });
 $('#b-campo').addEventListener('click', () => vistaCampo());
 $('#b-yo').addEventListener('click', () => abrir({ tab: 'marcadores', jug: YO.i }));
 $('#yo').addEventListener('click', () => abrir({ tab: 'marcadores', jug: YO.i }));
