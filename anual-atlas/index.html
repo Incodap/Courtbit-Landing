@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Mapa en vivo de golf</title>
 <meta name="claude:search" content="Demostración de un mapa 3D en vivo para un torneo de golf: los 18 hoyos del campo, la ubicación de cada grupo de jugadores y del carrito bar, y marcadores por categoría que se actualizan solos. Se pueden abrir hoyos y jugadores, pedir al carrito bar y consultar reglas o llamar al juez. Datos simulados, estilo oscuro verde con panel lateral.">
@@ -156,16 +156,49 @@ details p small{display:block;margin-top:6px;color:var(--tenue)}
 .escribe input::placeholder{color:rgba(255,255,255,.45)}
 .carga{position:absolute;inset:0;display:grid;place-items:center;color:var(--tenue);font-weight:650;pointer-events:none}
 
+.zona{display:none}
+.tabs svg{display:none}
 @media (max-width:860px){
-  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
-  #panel{border-left:0;border-top:1px solid var(--linea)}
-  .cab{left:12px;top:12px;gap:5px;max-width:calc(100% - 76px)}.cab svg{height:16px}.cab h1{font-size:.95rem}.cab .largo{display:none}
-  .ctrl{right:12px;top:12px;gap:6px}.ctrl button{padding:0;width:40px;height:40px;justify-content:center}.ctrl button span{display:none}.ctrl svg{width:18px;height:18px}
-  .pie{left:12px;bottom:12px}
-  .yo{padding:6px 11px 6px 8px}.yo b{font-size:.85rem}
-  .tabs button{padding:11px 2px 9px;font-size:.82rem}
+  .cab{left:12px;top:calc(12px + env(safe-area-inset-top));gap:5px;max-width:calc(100% - 76px)}.cab svg{height:15px}
+  .cab h1{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cab .largo{display:none}
+  .chip{font-size:.66rem;padding:2px 8px}
+  .ctrl{right:12px;top:calc(12px + env(safe-area-inset-top));gap:8px}.ctrl button{padding:0;width:44px;height:44px;justify-content:center}.ctrl button span{display:none}.ctrl svg{width:19px;height:19px}
   #vista{padding:14px}
   .fijo{bottom:-14px;margin:0 -14px -14px;padding:12px 14px 14px}
+  .fila{padding-block:12px}.hfila{padding-block:12px}.gente button{padding-block:11px}
+  .paso button{width:42px;height:42px}
+  .cats button{padding:9px 14px}
+  .escribe input{font-size:16px}
+  .btn{padding:13px 16px}
+  summary{padding-block:14px}
+}
+@media (max-width:860px) and (orientation:landscape){
+  #app{grid-template-columns:minmax(0,1fr) 20rem}
+  .pie{left:12px;bottom:12px}.yo{padding:6px 11px 6px 8px}.yo b{font-size:.85rem}
+  .tabs button{padding:11px 2px 9px;font-size:.78rem}
+  .fila{grid-template-columns:1.9rem minmax(0,1fr) 2.7rem 2rem 2.4rem;gap:4px;font-size:.88rem;padding-inline:2px}
+  .fila.enc{font-size:.6rem;letter-spacing:.03em}
+}
+/* teléfono en vertical: mapa a pantalla completa, hoja deslizable y barra de secciones abajo */
+@media (max-width:860px) and (orientation:portrait){
+  html,body{overscroll-behavior:none}
+  #app{display:block;position:fixed;inset:0;height:auto}
+  #mapa{position:absolute;inset:0}
+  #panel{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));height:44vh;border:1px solid var(--linea);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,14,8,.5);transition:height .32s var(--suave);z-index:5;overflow:hidden}
+  #panel.arrastra{transition:none}
+  #panel[data-hoja="min"] #vista{visibility:hidden}
+  .zona{display:flex;flex-direction:column;flex:none;touch-action:none;border-bottom:1px solid var(--linea)}
+  .asa{height:24px;display:grid;place-items:center;cursor:grab}
+  .asa i{width:42px;height:4px;border-radius:9px;background:rgba(255,255,255,.38)}
+  .zona .yo{border:0;background:none;border-radius:0;padding:0 16px 12px;width:100%;min-height:48px}
+  .zona .yo b{font-size:.95rem}.zona .yo span{font-size:.8rem}
+  .zona .yo::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--tenue);border-top:2px solid var(--tenue);transform:rotate(45deg);flex:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--panel);border-top:1px solid var(--linea);border-bottom:0;z-index:6}
+  .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:.68rem;font-weight:700;border-bottom:0;border-top:3px solid transparent}
+  .tabs button[aria-selected="true"]{color:var(--lima);border-top-color:var(--lima);border-bottom-color:transparent}
+  .tabs svg{display:block;width:22px;height:22px}
+  .pie{left:12px;right:12px;bottom:auto;top:calc(96px + env(safe-area-inset-top));max-width:none}
+  .aviso{transform:translateY(-8px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -296,11 +329,12 @@ details p small{display:block;margin-top:6px;color:var(--tenue)}
     </div>
   </main>
   <aside id="panel">
+    <div class="zona" id="zona"><div class="asa" aria-label="Subir o bajar el panel"><i></i></div></div>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="marcadores" aria-selected="true">Marcadores</button>
-      <button role="tab" data-tab="hoyos" aria-selected="false">Hoyos</button>
-      <button role="tab" data-tab="carrito" aria-selected="false">Carrito bar</button>
-      <button role="tab" data-tab="reglas" aria-selected="false">Reglas</button>
+      <button role="tab" data-tab="marcadores" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>Marcadores</button>
+      <button role="tab" data-tab="hoyos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20V4l8 3.5L9 11"/><ellipse cx="11" cy="20" rx="6" ry="1.6"/></svg>Hoyos</button>
+      <button role="tab" data-tab="carrito" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15v-5h11l5 3v2z"/><circle cx="7.5" cy="17" r="2"/><circle cx="16" cy="17" r="2"/><path d="M5 10V6h9v4"/></svg>Carrito bar</button>
+      <button role="tab" data-tab="reglas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Reglas</button>
     </nav>
     <div id="vista"></div>
   </aside>
@@ -337,11 +371,11 @@ const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powe
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#062a1c');
-scene.fog = new THREE.Fog('#062a1c', 2600, 5200);
-const cam = new THREE.PerspectiveCamera(35, 1, 5, 9000);
+scene.fog = new THREE.Fog('#062a1c', 7000, 14000);
+const cam = new THREE.PerspectiveCamera(35, 1, 5, 16000);
 const ctl = new OrbitControls(cam, lienzo);
 ctl.enableDamping = true; ctl.dampingFactor = .09; ctl.screenSpacePanning = false;
-ctl.minDistance = 70; ctl.maxDistance = 3400; ctl.maxPolarAngle = 1.32; ctl.zoomSpeed = 2.2;
+ctl.minDistance = 70; ctl.maxDistance = 6500; ctl.maxPolarAngle = 1.32; ctl.zoomSpeed = 2.2;
 ctl.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 ctl.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 scene.add(new THREE.HemisphereLight('#f3f6ff', '#4f5a36', 1.75));
@@ -376,7 +410,8 @@ function cintaMesh(lineas, ancho, color, orden) {
   m.renderOrder = orden; m.frustumCulled = false; scene.add(m);
 }
 const ANISO = renderer.capabilities.getMaxAnisotropy();
-const MOVIL = matchMedia('(max-width:860px)').matches || renderer.capabilities.maxTextureSize < 8192;
+const MOVIL = matchMedia('(max-width:860px)').matches || matchMedia('(pointer:coarse)').matches || renderer.capabilities.maxTextureSize < 8192;
+if (MOVIL) { renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); sol.shadow.mapSize.set(2048, 2048); }
 const rt = azar(99);
 function texDe(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t; }
 function planoTex(cv, x0, z0, x1, z1, orden, extra = {}) {
@@ -486,7 +521,7 @@ bx0 -= 30; bx1 += 30; bz0 -= 30; bz1 += 30;
   const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512); x.lineWidth = 1;
   for (let i = 0; i < 26000; i++) { const X = rt() * 512, Y = rt() * 512, a = rt() * Math.PI, l = 2 + rt() * 5; x.globalAlpha = .08 + rt() * .2; x.strokeStyle = rt() < .7 ? '#55683f' : '#c9d39a'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); }
-  const m = planoTex(cv, bx0, bz0, bx1, bz1, 3, { transparent: true, blending: THREE.MultiplyBlending });
+  const m = planoTex(cv, bx0, bz0, bx1, bz1, 3, { transparent: true, blending: THREE.MultiplyBlending, fog: false });
   m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set((bx1 - bx0) / 18, (bz1 - bz0) / 18);
 }
 // brillo que se mueve sobre el agua
@@ -655,6 +690,38 @@ HOYOS.forEach((h) => { h.mk = marca('hoyo', h.n, () => h.tee, 3, () => abrir({ t
 GRUPOS.forEach((g) => { g.mk = marca('grupo' + (g === YO.g ? ' mio' : ''), '', () => { const l = lugar(g, -1); return [l.x, l.z]; }, 7, () => abrir({ tab: 'marcadores', grupo: g.i })); g.mk.el.style.setProperty('--c', g.cat.c); });
 const mkCarro = marca('carro', '<span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10V6.5h8l3 2V10z"/><circle cx="4.8" cy="11.2" r="1.3"/><circle cx="11" cy="11.2" r="1.3"/></svg>Carrito bar</span>', () => [carro.x, carro.z], 9, () => { abrir({ tab: 'carrito' }); irACarro(); });
 
+// ---------- hoja deslizable del teléfono ----------
+const panel = $('#panel'), zona = $('#zona'), NAV = 58, CAB = 84;
+const esMovil = () => matchMedia('(max-width:860px) and (orientation:portrait)').matches;
+let hoja = 'medio', tapa = 0, desp = 0;
+const altoHoja = (e) => e === 'min' ? 82 : e === 'max' ? innerHeight - NAV - 92 : Math.round(innerHeight * .44);
+function ponHoja(e) {
+  hoja = e;
+  if (!esMovil()) { panel.style.height = ''; delete panel.dataset.hoja; tapa = 0; return; }
+  panel.dataset.hoja = e; panel.style.height = altoHoja(e) + 'px'; tapa = altoHoja(e === 'max' ? 'medio' : e) + NAV;
+}
+function acomoda() { const m = esMovil(), yo = $('#yo'); if (m && yo.parentNode !== zona) zona.appendChild(yo); if (!m && yo.parentNode === zona) $('.pie').appendChild(yo); ponHoja(hoja); }
+addEventListener('resize', acomoda); acomoda();
+{
+  let arr = null, tragar = false;
+  zona.addEventListener('pointerdown', (ev) => { if (esMovil()) arr = { y: ev.clientY, h: panel.getBoundingClientRect().height, mov: false, asa: !!ev.target.closest('.asa') }; });
+  zona.addEventListener('pointermove', (ev) => {
+    if (!arr) return; const dy = ev.clientY - arr.y;
+    if (!arr.mov && Math.abs(dy) > 6) { arr.mov = true; zona.setPointerCapture(ev.pointerId); panel.classList.add('arrastra'); }
+    if (arr.mov) panel.style.height = Math.max(82, Math.min(altoHoja('max'), arr.h - dy)) + 'px';
+  });
+  const suelta = (ev) => {
+    if (!arr) return; const a = arr; arr = null; panel.classList.remove('arrastra');
+    if (a.mov) { tragar = true; setTimeout(() => { tragar = false; }, 60); const h = panel.getBoundingClientRect().height, sube = ev.clientY < a.y; const orden = ['min', 'medio', 'max']; let e = orden.reduce((m, x) => Math.abs(altoHoja(x) - h) < Math.abs(altoHoja(m) - h) ? x : m); if (e === hoja && Math.abs(ev.clientY - a.y) > 40) e = orden[Math.max(0, Math.min(2, orden.indexOf(hoja) + (sube ? 1 : -1)))]; ponHoja(e); }
+    else if (a.asa) ponHoja(hoja === 'min' ? 'medio' : 'min');
+  };
+  zona.addEventListener('pointerup', suelta); zona.addEventListener('pointercancel', suelta);
+  zona.addEventListener('click', (ev) => { if (tragar) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+}
+// parte del mapa que queda a la vista (en teléfono la hoja y la cabecera tapan)
+const visible = () => { const h = caja.clientHeight; return esMovil() ? Math.max(.3, (h - tapa - CAB) / h) : 1; };
+function aplicaDesp() { const w = caja.clientWidth, h = caja.clientHeight; if (desp > .5) cam.setViewOffset(w, h, 0, desp, w, h); else cam.clearViewOffset(); }
+
 // ---------- cámara ----------
 let vuelo = null, seguir = false;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -685,13 +752,13 @@ caja.addEventListener('wheel', (ev) => {
 const tanV = () => Math.tan(cam.fov * Math.PI / 360);
 function vistaCampo(ms) {
   const el = 52 * Math.PI / 180, W = 1640, H = 1380, angosto = cam.aspect < 1.1;
-  const d = Math.max((W / 2) / (tanV() * cam.aspect), (H * Math.sin(el) / 2) / tanV()) * 1.04;
-  const z0 = angosto ? -90 : 20;
+  const d = Math.min(ctl.maxDistance, Math.max((W / 2) / (tanV() * cam.aspect), (H * Math.sin(el) / 2) / (tanV() * visible())) * 1.04);
+  const z0 = angosto ? 0 : 20;
   volar(V(0, 0, z0), V(0, d * Math.sin(el), z0 + d * Math.cos(el)), ms);
 }
 function vistaHoyo(h, ms) {
   const [tx, tz] = h.tee, [gx, gz] = h.green; const L = Math.hypot(gx - tx, gz - tz), dx = (gx - tx) / L, dz = (gz - tz) / L;
-  const el = 40 * Math.PI / 180, d = Math.max((L * Math.sin(el) * .5) / tanV(), 110 / (tanV() * cam.aspect)) * 1.5;
+  const el = 40 * Math.PI / 180, d = Math.max((L * Math.sin(el) * .5) / (tanV() * visible()), 110 / (tanV() * cam.aspect)) * 1.5;
   const m = en(h.tr, h.tr.len * .5);
   volar(V(m.x, 0, m.z), V(m.x - dx * d * Math.cos(el), d * Math.sin(el), m.z - dz * d * Math.cos(el)), ms);
 }
@@ -702,7 +769,7 @@ function vistaPunto(x, z, d = 330, ms) {
 const irAGrupo = (g) => { const l = lugar(g, -1); vistaPunto(l.x, l.z); };
 const irACarro = () => { vistaPunto(carro.x, carro.z, 520); seguir = true; };
 
-function medida() { const w = caja.clientWidth, h = caja.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+function medida() { const w = caja.clientWidth, h = caja.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); aplicaDesp(); }
 new ResizeObserver(() => { medida(); }).observe(caja);
 medida(); vistaCampo(0);
 
@@ -801,7 +868,7 @@ function vCarrito() {
   return `<div><h2>Carrito bar</h2><p class="nota">Pide desde donde estés: el carrito ve tu ubicación y te lo lleva.</p></div>${estadoHtml}
   ${pedido.estado === 'camino' ? '' : `<h3>Menú</h3><div>${MENU.map((m) => `<div class="prod"><div><b>${m.n}</b><small>${m.d ? m.d + ' · ' : ''}${dinero(m.p)}</small></div><div class="paso"><button data-act="menos" data-id="${m.id}" aria-label="Quitar ${m.n}">−</button><output>${pedido.cant[m.id] || 0}</output><button data-act="mas" data-id="${m.id}" aria-label="Agregar ${m.n}">+</button></div></div>`).join('')}</div>
   <p class="nota">Productos y precios de ejemplo. El cobro se hace en la app y cada club define su menú.</p>
-  <div class="fijo"><button class="btn" data-act="pedir" ${n && !e.fin ? '' : 'disabled'}>${n ? `Pedir ${n} ${n === 1 ? 'producto' : 'productos'} · ${dinero(tot)} · al hoyo ${e.hoyo.n}` : 'Agrega productos para pedir'}</button></div>`}`;
+  ${n ? `<div class="fijo"><button class="btn" data-act="pedir" ${e.fin ? 'disabled' : ''}>Pedir ${n} ${n === 1 ? 'producto' : 'productos'} · ${dinero(tot)} · al hoyo ${e.hoyo.n}</button></div>` : ''}`}`;
 }
 function vReglas() {
   const e = estado(YO.g);
@@ -823,21 +890,25 @@ function pinta(conservar) {
   GRUPOS.forEach((g) => g.mk.el.classList.toggle('sel', g === gSel));
 }
 function abrir(n) {
+  if (esMovil() && hoja === 'min') ponHoja('medio');
   Object.assign(ui, { jug: null, grupo: null, hoyo: null }, n);
   if (ui.jug != null) { ui.tab = 'marcadores'; ui.cat = JUG[ui.jug].cat.id; irAGrupo(JUG[ui.jug].g); }
   else if (ui.grupo != null) { ui.cat = GRUPOS[ui.grupo].cat.id; irAGrupo(GRUPOS[ui.grupo]); }
   else if (ui.hoyo) vistaHoyo(HOYOS[ui.hoyo - 1]);
   pinta(false);
 }
-document.querySelector('.tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) abrir({ tab: b.dataset.tab, cat: ui.cat }); });
+document.querySelector('.tabs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (esMovil() && b.dataset.tab === ui.tab && ui.jug == null && ui.grupo == null && !ui.hoyo) ponHoja(hoja === 'min' ? 'medio' : 'min'); else abrir({ tab: b.dataset.tab, cat: ui.cat });
+});
 vista.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.cat) { ui.cat = d.cat; pinta(true); }
   else if (d.jug) abrir({ tab: 'marcadores', jug: +d.jug });
   else if (d.hoyo) abrir({ tab: 'hoyos', hoyo: +d.hoyo });
   else if (d.act === 'atras') { abrir({ tab: ui.tab }); vistaCampo(); }
-  else if (d.act === 'ver-grupo') irAGrupo(GRUPOS[+d.g]);
-  else if (d.act === 'ver-carro') irACarro();
+  else if (d.act === 'ver-grupo') { if (hoja === 'max') ponHoja('medio'); irAGrupo(GRUPOS[+d.g]); }
+  else if (d.act === 'ver-carro') { if (hoja === 'max') ponHoja('medio'); irACarro(); }
   else if (d.act === 'mas' || d.act === 'menos') { pedido.cant[d.id] = Math.max(0, Math.min(9, (pedido.cant[d.id] || 0) + (d.act === 'mas' ? 1 : -1))); pinta(true); }
   else if (d.act === 'pedir') {
     const l = lugar(YO.g, -1); pedido.total = MENU.reduce((s, m) => s + (pedido.cant[m.id] || 0) * m.p, 0); pedido.estado = 'camino'; pedido.hoyo = estado(YO.g).hoyo.n; pedido.cant = {};
@@ -862,7 +933,7 @@ function avisar(html) { cola.push(html); }
 
 // ---------- ciclo ----------
 const hechosPrev = GRUPOS.map((g) => estado(g).hechos);
-let finDesde = 0, cuadros = 0;
+let finDesde = 0, medios = 0;
 let ultimo = performance.now(), sucio = false, ultPinta = 0, ultSeg = 0;
 const o3 = new THREE.Object3D(), v3 = new THREE.Vector3();
 function cuadro(ahora) {
@@ -894,6 +965,7 @@ function cuadro(ahora) {
   // cámara
   if (vuelo) { const k = Math.min(1, (ahora - vuelo.t0) / vuelo.ms), s = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; ctl.target.lerpVectors(vuelo.o0, vuelo.o1, s); cam.position.lerpVectors(vuelo.p0, vuelo.p1, s); if (k >= 1) vuelo = null; }
   else if (seguir) { v3.set(carro.x - ctl.target.x, 0, carro.z - ctl.target.z).multiplyScalar(Math.min(1, dt * 4)); ctl.target.add(v3); cam.position.add(v3); }
+  { const meta = esMovil() ? Math.max(0, (tapa - CAB) / 2) : 0; if (Math.abs(meta - desp) > .5) { desp += (meta - desp) * Math.min(1, dt * 9); aplicaDesp(); } }
   if (zoomMeta) { const f = Math.min(1, dt * 14); ctl.target.lerp(zoomMeta.o, f); cam.position.lerp(zoomMeta.p, f); if (cam.position.distanceTo(zoomMeta.p) < .5) zoomMeta = null; }
   aguaTex.offset.x += dt * .006; aguaTex.offset.y += dt * .0025;
   ctl.update();
@@ -906,7 +978,7 @@ function cuadro(ahora) {
 
   // textos que cambian solos
   if (ahora - ultSeg > 500) {
-    renderer.shadowMap.needsUpdate = true;
+    if (medios++ < 10 || medios % 20 === 0) renderer.shadowMap.needsUpdate = true;
     ultSeg = ahora; const e = estado(YO.g), t = total(YO), l = lugar(YO.g, -1, e);
     $('#yo-b').textContent = e.fin ? 'Terminaste tu ronda' : `Estás en el hoyo ${e.hoyo.n} · par ${e.hoyo.par}`;
     const yd = Math.round(Math.hypot(e.hoyo.green[0] - l.x, e.hoyo.green[1] - l.z) * YD);
