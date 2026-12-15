@@ -30,7 +30,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 
 /* Cabecera sobre el mapa */
 .cab{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:calc(100% - 150px)}
-.cab svg{height:22px;width:auto;display:block}
+.cab svg{height:22px;width:auto;display:block;align-self:flex-start}
 .cab h1{font-size:1.25rem;font-weight:750;font-stretch:90%;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;text-shadow:0 1px 10px rgba(0,20,10,.7)}
 .cab .sub{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(4,37,26,.82);border:1px solid var(--linea)}
@@ -752,7 +752,7 @@ const mkCarro = marca('carro', '<span><svg viewBox="0 0 16 16" fill="none" strok
 // ---------- hoja deslizable del teléfono ----------
 const panel = $('#panel'), zona = $('#zona'), NAV = 58, CAB = 84;
 const esMovil = () => matchMedia('(max-width:860px) and (orientation:portrait)').matches;
-let hoja = 'medio', tapa = 0, desp = 0;
+let hoja = 'min', tapa = 0, desp = 0;
 const altoHoja = (e) => e === 'min' ? 82 : e === 'max' ? innerHeight - NAV - 92 : Math.round(innerHeight * .44);
 function ponHoja(e) {
   hoja = e;
