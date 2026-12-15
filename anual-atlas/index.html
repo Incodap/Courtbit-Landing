@@ -167,6 +167,7 @@ button.conc:hover{border-color:rgba(255,255,255,.3)}
 .mk.hoyo .pat{position:absolute;right:-9px;top:-9px;width:17px;height:17px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,14,8,.5)}
 #marcas.lejos .mk.hoyo .pat{width:12px;height:12px;right:-6px;top:-6px;border-width:1px}
 .hfila .pts .pat{width:20px;height:20px}
+.limpio #app{grid-template-columns:1fr}.limpio .cab,.limpio .ctrl,.limpio .pie,.limpio #panel,.limpio #marcas,.limpio .vin{display:none!important}
 .zona{display:none}
 #busca{display:none;align-items:center;gap:10px;margin:14px 16px 0;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.2);flex:none}
 #busca.ver{display:flex}
@@ -377,6 +378,7 @@ const C = JSON.parse(document.getElementById('campo').textContent);
 const $ = (s) => document.querySelector(s);
 const YD = 1.0936;
 const QUIETO = new URLSearchParams(location.search).has('quieto');
+if (new URLSearchParams(location.search).has('limpio')) document.documentElement.classList.add('limpio');
 
 // ---------- utilidades ----------
 function azar(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -635,20 +637,23 @@ const CATS = [
   { id: 'aa', n: 'AA', r: 'hándicap 1 a 3', h: [1, 3], k: 8, c: '#ff9f43' },
   { id: 'a', n: 'A', r: 'hándicap 4 a 7', h: [4, 7], k: 12, c: '#ff6b81' },
   { id: 'b', n: 'B', r: 'hándicap 8 a 12', h: [8, 12], k: 12, c: '#c8a2ff' },
-  { id: 'c', n: 'C', r: 'hándicap 13 a 18', h: [13, 18], k: 12, c: '#7ee0d2' },
-  { id: 'd', n: 'D', r: 'hándicap 19 a 25', h: [19, 25], k: 12, c: '#ffffff' },
-  { id: 's', n: '26+', r: 'hándicap 26 o más', h: [26, 34], k: 8, c: '#f7a8d8', stb: true },
+  { id: 'c', n: 'C', r: 'hándicap 13 a 18', h: [13, 18], k: 8, c: '#7ee0d2' },
+  { id: 'd', n: 'D', r: 'hándicap 19 a 25', h: [19, 25], k: 8, c: '#ffffff' },
+  { id: 's', n: 'E', r: 'hándicap 26 o más', h: [26, 34], k: 4, c: '#f7a8d8', stb: true },
+  { id: 'sr', n: '1ra Senior', r: 'jugadores senior', h: [6, 16], k: 4, c: '#9ad0ff' },
+  { id: 'dam', n: 'Damas', r: 'hándicap 8 a 30', h: [8, 30], k: 8, c: '#ff8ac0', stb: true, neto: true },
 ];
-const NOMBRES = ['Alejandro', 'Rodrigo', 'Fernando', 'Luis', 'Carlos', 'Jorge', 'Ricardo', 'Eduardo', 'Mauricio', 'Diego', 'Santiago', 'Andrés', 'Gerardo', 'Héctor', 'Pablo', 'Sergio', 'Arturo', 'Javier', 'Emilio', 'Óscar', 'Raúl', 'Enrique', 'Gabriel', 'Marcelo', 'Daniela', 'Mariana', 'Sofía', 'Paulina', 'Regina', 'Ximena'];
+const NOMBRES = ['Alejandro', 'Rodrigo', 'Fernando', 'Luis', 'Carlos', 'Jorge', 'Ricardo', 'Eduardo', 'Mauricio', 'Diego', 'Santiago', 'Andrés', 'Gerardo', 'Héctor', 'Pablo', 'Sergio', 'Arturo', 'Javier', 'Emilio', 'Óscar', 'Raúl', 'Enrique', 'Gabriel', 'Marcelo'];
+const NOMBRES_D = ['Daniela', 'Mariana', 'Sofía', 'Paulina', 'Regina', 'Ximena', 'Fernanda', 'Valeria', 'Lorena', 'Gabriela'];
 const APELLIDOS = ['Gómez', 'Hernández', 'Ramírez', 'Torres', 'Villaseñor', 'Orozco', 'Michel', 'Padilla', 'Aceves', 'Camarena', 'González', 'Navarro', 'Ochoa', 'Robles', 'Zepeda', 'Curiel', 'Arreola', 'Bañuelos', 'Covarrubias', 'De la Mora', 'Gallo', 'Ibarra', 'Leaño', 'Martín del Campo', 'Preciado', 'Rosales', 'Sahagún', 'Uribe', 'Valencia', 'Vizcaíno'];
 const rnd = azar(2026);
 const JUG = [], GRUPOS = [];
 {
   const usados = new Set(); let gi = 0;
   for (const cat of CATS) for (let i = 0; i < cat.k; i++) {
-    let nom; do { nom = NOMBRES[rnd() * NOMBRES.length | 0] + ' ' + APELLIDOS[rnd() * APELLIDOS.length | 0]; } while (usados.has(nom)); usados.add(nom);
+    const NS = cat.id === 'dam' ? NOMBRES_D : NOMBRES; let nom; do { nom = NS[rnd() * NS.length | 0] + ' ' + APELLIDOS[rnd() * APELLIDOS.length | 0]; } while (usados.has(nom)); usados.add(nom);
     const hcp = Math.round(cat.h[0] + rnd() * (cat.h[1] - cat.h[0]));
-    if (i % 4 === 0) { GRUPOS.push({ i: gi, cat, jug: [], ini: (gi * 7) % 18, p0: 6.3 + rnd() * 2.4, T: 54 + rnd() * 16 }); gi++; }
+    if (i % 4 === 0) { GRUPOS.push({ i: gi, cat, jug: [], ini: gi % 2 ? 9 : 0, p0: 9.55 - (gi >> 1) + rnd() * .4, T: 58 + rnd() * 5 }); gi++; }
     const g = GRUPOS[GRUPOS.length - 1]; const j = { i: JUG.length, nom, hcp, cat, g, sc: [] }; g.jug.push(j); JUG.push(j);
   }
   for (const j of JUG) for (let k = 0; k < 18; k++) {
@@ -659,13 +664,21 @@ const JUG = [], GRUPOS = [];
     j.sc.push(h.par + d);
   }
 }
-const YO = GRUPOS.find((g) => g.cat.id === 'b').jug[0];
-YO.nom = 'David Mercado';
+// jugadores reales de la lista del club (Nombres Golf.xlsx), repartidos en grupos distintos de su categoría
+const LISTA = {
+  camp: ['Santiago de la Fuente', 'José Manuel Martínez “Pepín”'],
+  aa: ['Manuel Serrano', 'Aldo Rodríguez', 'Iván Torres', 'Jacobo Gamiño', 'Marco Gamiño'],
+  a: ['Alfredo Barba', 'Israel Cárdenas', 'Alejandro Organista', 'Javier Barba'],
+  b: ['Enrique Fabregat', 'Luis Campos', 'Aldo Torres', 'José Manuel Martínez “Bodo”', 'Sergio Pimienta'],
+  c: ['David Mercado', 'Kiko Enríquez'],
+  s: ['Víctor Estavillo'],
+  sr: ['Javier Sánchez', 'Eugenio Sánchez', 'Rodolfo Gamiño'],
+};
+for (const id in LISTA) { const js = JUG.filter((j) => j.cat.id === id), n = LISTA[id].length, paso = Math.max(1, Math.floor(js.length / n)); LISTA[id].forEach((nom, i) => { js[Math.min(js.length - 1, i * paso)].nom = nom; }); }
+const YO = JUG.find((j) => j.nom === 'David Mercado');
 { const rc = azar(55); for (const j of JUG) { j.pin = .6 + rc() * rc() * 14; j.drive = 285 - j.hcp * 2.6 + (rc() - .5) * 40; } }
 function lider(h) { const c = PAT.hoyos[h.n]; if (!c || !c.tipo) return null; let m = null; for (const j of JUG) { if ((h.n - 1 - j.g.ini + 18) % 18 >= jugados(j)) continue; const v = c.tipo === 'pin' ? j.pin : j.drive; if (!m || (c.tipo === 'pin' ? v < m.v : v > m.v)) m = { j, v }; } return m && { j: m.j, t: c.tipo === 'pin' ? m.v.toFixed(1).replace('.', ',') + ' m de la bandera' : Math.round(m.v) + ' yardas' }; }
 const concurso = (n, boton) => { const h = HOYOS[n - 1], c = PAT.hoyos[n], l = lider(h); return `<${boton ? 'button' : 'div'} class="conc" ${boton ? `data-hoyo="${n}"` : ''}>${logo(46)}<span><b>${c.concurso}</b><small>Hoyo ${n} · presentado por ${PAT.nom}</small><em>${l ? `Va ganando ${esc(l.j.nom)} · ${l.t}` : 'Todavía nadie juega este hoyo'}</em></span></${boton ? 'button' : 'div'}>`; };
-GRUPOS.find((g) => g.cat.id === 'a').jug[0].nom = 'Alfredo Barba';
-GRUPOS.find((g) => g.cat.id === 'aa').jug[0].nom = 'Manuel Serrano';
 const CLUB = (() => { const e = C.edificios.filter((x) => x.t === 'club').sort((a, b) => b.a - a.a)[0]; const p = pares(e.p); return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length]; })();
 const PRACTICA = (() => { const p = pares(C.practica[0] || []); return p.length ? [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length] : null; })();
 
@@ -684,9 +697,11 @@ function lugar(g, k, e) {
   return { x: q.x - q.dz * lat + q.dx * lar, z: q.z + q.dx * lat + q.dz * lar, u };
 }
 const jugados = (j) => estado(j.g).hechos;
+// Stableford: bogey 1, par 2, birdie 3… En Damas se cuenta con los golpes de ventaja de cada hoyo.
+function puntos(j, k) { const h = HOYOS[(j.g.ini + k) % 18], extra = j.cat.neto ? Math.floor(j.hcp / 18) + (h.ventaja <= j.hcp % 18 ? 1 : 0) : 0; return Math.max(0, 2 - (j.sc[k] - h.par - extra)); }
 function total(j) {
   const n = jugados(j); let golpes = 0, par = 0, pts = 0;
-  for (let k = 0; k < n; k++) { const p = HOYOS[(j.g.ini + k) % 18].par; golpes += j.sc[k]; par += p; pts += Math.max(0, 2 - (j.sc[k] - p)); }
+  for (let k = 0; k < n; k++) { const p = HOYOS[(j.g.ini + k) % 18].par; golpes += j.sc[k]; par += p; pts += puntos(j, k); }
   return { n, golpes, dif: golpes - par, pts };
 }
 const alPar = (d) => d === 0 ? 'Par' : d > 0 ? '+' + d : '−' + (-d);
@@ -835,7 +850,7 @@ medida(); vistaCampo(0);
 // ---------- panel ----------
 const vista = $('#vista');
 const ui = { tab: 'marcadores', cat: YO.cat.id, jug: null, grupo: null, hoyo: null, q: '' };
-const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f“”"«»]/g, '').toLowerCase().trim();
 const pedido = { cant: {}, estado: null, total: 0, n: 0, eta: 0, hoyo: 0 };
 const MENU = [
   { id: 'cerveza', n: 'Cerveza', d: 'Lata 355 ml', p: 70 }, { id: 'michelada', n: 'Michelada', d: 'Vaso preparado', p: 95 },
@@ -872,31 +887,31 @@ function vMarcadores() {
   const pres = tira('Marcadores presentados por');
   const cat = CATS.find((c) => c.id === ui.cat), f = tabla(cat);
   return `${pres}<div class="cats">${CATS.map((c) => `<button data-cat="${c.id}" aria-pressed="${c === cat}" style="--c:${c.c}"><i></i>${c.n}</button>`).join('')}</div>
-  <p class="nota">${cat.stb ? 'Stableford por puntos' : 'Stroke play, sin ventaja'} · ${cat.r} · ${f.length} jugadores</p>
+  <p class="nota">${cat.neto ? 'Stableford por puntos, con hándicap' : cat.stb ? 'Stableford por puntos' : 'Stroke play, sin ventaja'} · ${cat.r} · ${f.length} jugadores</p>
   <div class="tabla"><div class="fila enc"><span>Pos</span><span>Jugador</span><span class="num">${cat.stb ? 'Puntos' : 'Al par'}</span><span class="num">Hoyos</span><span class="num">Golpes</span></div>${f.map((x) => filaJug(x, cat)).join('')}</div>
-  <p class="nota">Salida simultánea: cada grupo empezó en un hoyo distinto. «F» es ronda terminada. Toca a un jugador para ver su tarjeta y dónde va.</p>`;
+  <p class="nota">Los grupos salen por el hoyo 1 y por el 10. «F» es ronda terminada. Toca a un jugador para ver su tarjeta y dónde va.</p>`;
 }
 function tarjetaHoyos(j, desde) {
-  const n = jugados(j); let h = '<span class="et">Hoyo</span>', p = '<span class="et">Par</span>', s = '<span class="et">Golpes</span>';
+  const n = jugados(j); let h = '<span class="et">Hoyo</span>', p = '<span class="et">Par</span>', s = '<span class="et">Golpes</span>', pt = '<span class="et">Puntos</span>';
   for (let i = desde; i < desde + 9; i++) {
     const k = (i - j.g.ini + 18) % 18, hoyo = HOYOS[i]; h += `<span class="h">${hoyo.n}</span>`; p += `<span>${hoyo.par}</span>`;
-    if (k < n) { const d = j.sc[k] - hoyo.par; s += `<span class="s"><i class="${d <= -2 ? 'eg' : d === -1 ? 'bd' : d === 1 ? 'bg' : d >= 2 ? 'db' : ''}">${j.sc[k]}</i></span>`; } else s += '<span class="s"><i class="no">·</i></span>';
+    if (k < n) { const d = j.sc[k] - hoyo.par; s += `<span class="s"><i class="${d <= -2 ? 'eg' : d === -1 ? 'bd' : d === 1 ? 'bg' : d >= 2 ? 'db' : ''}">${j.sc[k]}</i></span>`; pt += `<span class="h" style="color:var(--lima)">${puntos(j, k)}</span>`; } else { s += '<span class="s"><i class="no">·</i></span>'; pt += '<span></span>'; }
   }
-  return `<div class="tj">${h}${p}${s}</div>`;
+  return `<div class="tj">${h}${p}${s}${j.cat.stb ? pt : ''}</div>`;
 }
 function vJugador() {
   const j = JUG[ui.jug], t = total(j), e = estado(j.g), x = tabla(j.cat).find((y) => y.j === j);
   return `<button class="atras" data-act="atras">← Marcadores</button>
-  <div><h2>${esc(j.nom)}${j === YO ? '<span class="tu">TÚ</span>' : ''}</h2><p class="nota">Categoría ${j.cat.n} · ${j.cat.r}</p></div>
+  <div><h2>${esc(j.nom)}${j === YO ? '<span class="tu">TÚ</span>' : ''}</h2><p class="nota">Categoría ${j.cat.n} · ${j.cat.r}${j.cat.neto ? ' · hándicap ' + j.hcp : ''}</p></div>
   <div class="tarjeta"><div class="datos"><div><b>${x.emp ? 'T' : ''}${x.pos}</b><span>Lugar</span></div><div><b>${j.cat.stb ? t.pts : t.n ? alPar(t.dif) : '–'}</b><span>${j.cat.stb ? 'Puntos' : 'Al par'}</span></div><div><b>${t.golpes}</b><span>Golpes</span></div><div><b>${e.fin ? 'F' : e.hoyo.n}</b><span>${e.fin ? 'Terminó' : 'Va en el hoyo'}</span></div></div>
   <button class="btn sec" data-act="ver-grupo" data-g="${j.g.i}">Ver en el mapa</button></div>
-  <h3>Tarjeta</h3><div class="tarjeta">${tarjetaHoyos(j, 0)}${tarjetaHoyos(j, 9)}<p class="nota">Círculo: birdie o mejor. Cuadro: bogey. Relleno: doble bogey o más.</p></div>
+  <h3>Tarjeta</h3><div class="tarjeta">${tarjetaHoyos(j, j.g.ini)}${tarjetaHoyos(j, (j.g.ini + 9) % 18)}<p class="nota">Salió por el hoyo ${HOYOS[j.g.ini].n}; la tarjeta va en el orden en que juega. Círculo: birdie o mejor. Cuadro: bogey. Relleno: doble bogey o más.</p></div>
   <h3>Juega con</h3><div class="gente">${j.g.jug.filter((o) => o !== j).map((o) => { const to = total(o); return `<button data-jug="${o.i}"><span>${esc(o.nom)}</span><b>${o.cat.stb ? to.pts + ' pts' : alPar(to.dif)}</b></button>`; }).join('')}</div>`;
 }
 function vGrupo() {
   const g = GRUPOS[ui.grupo], e = estado(g);
   return `<button class="atras" data-act="atras">← Marcadores</button>
-  <div><h2>Grupo ${g.i + 1} · ${e.fin ? 'ronda terminada' : 'hoyo ' + e.hoyo.n}</h2><p class="nota">Categoría ${g.cat.n} · salió del hoyo ${HOYOS[g.ini].n} · ${e.hechos} hoyos jugados</p></div>
+  <div><h2>Grupo ${g.i + 1} · ${e.fin ? 'ronda terminada' : 'hoyo ' + e.hoyo.n}</h2><p class="nota">Categoría ${g.cat.n} · salió por el hoyo ${HOYOS[g.ini].n} · ${e.hechos} hoyos jugados</p></div>
   <div class="tarjeta"><div class="gente">${g.jug.map((o) => { const to = total(o); return `<button data-jug="${o.i}"><span>${esc(o.nom)}${o === YO ? '<span class="tu">TÚ</span>' : ''}</span><b>${o.cat.stb ? to.pts + ' pts' : alPar(to.dif)}</b></button>`; }).join('')}</div>
   ${e.fin ? '' : `<button class="btn sec" data-hoyo="${e.hoyo.n}">Ver el hoyo ${e.hoyo.n}</button>`}</div>`;
 }
@@ -1072,7 +1087,7 @@ scene.traverse((o) => { if (o.isMesh && o.renderOrder >= 30) o.material.transpar
 pinta(false);
 $('#carga').remove();
 requestAnimationFrame(cuadro);
-window.__demo = { ui, abrir, vistaCampo, vistaHoyo, HOYOS, carro, avanzar: (s) => { T += s; } };
+window.__demo = { cam, ctl, ui, abrir, vistaCampo, vistaHoyo, HOYOS, carro, avanzar: (s) => { T += s; } };
 </script>
 </body>
 </html>
