@@ -489,9 +489,9 @@ const crearRealismo = (() => {
       g.restore();
     };
     // de las hojas del fondo (oscuras) a las de encima (claras), saliendo del centro hacia afuera
-    for (let i = 0; i < 190; i++) {
-      const ang = azar() * 6.283, r = n * 0.36 * Math.sqrt(azar()), largo = n * mezcla(0.13, 0.2, azar());
-      hoja(Math.cos(ang) * r, Math.sin(ang) * r, ang + (azar() - 0.5) * 2.2, largo, largo * mezcla(0.3, 0.42, azar()), mezcla(0.5, 0.78, i / 190) + azar() * 0.22);
+    for (let i = 0; i < 460; i++) {
+      const ang = azar() * 6.283, r = n * 0.41 * Math.sqrt(azar()), largo = n * mezcla(0.07, 0.115, azar());
+      hoja(Math.cos(ang) * r, Math.sin(ang) * r, ang + (azar() - 0.5) * 2.6, largo, largo * mezcla(0.34, 0.5, azar()), mezcla(0.42, 0.8, i / 460) + azar() * 0.2);
     }
     const d = g.getImageData(0, 0, n, n).data;
     for (let k = 0; k < d.length; k += 4) if (!d[k + 3]) d[k] = d[k + 1] = d[k + 2] = 205;
@@ -594,7 +594,7 @@ const crearRealismo = (() => {
       const P = g.attributes.position, v = V();
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i);
-        v.multiplyScalar((1 + Math.sin(v.x * 4.7 + k * 1.9) * Math.sin(v.y * 4.1 + k) * Math.sin(v.z * 5.3 + k * 2.7) * 0.26 + (azar() - 0.5) * 0.14) * br * 0.7);
+        v.multiplyScalar((1 + Math.sin(v.x * 4.7 + k * 1.9) * Math.sin(v.y * 4.1 + k) * Math.sin(v.z * 5.3 + k * 2.7) * 0.26 + (azar() - 0.5) * 0.14) * br * 0.62);
         if (v.y < -0.45 * br) v.y = -0.45 * br + (v.y + 0.45 * br) * 0.3;
         P.setXYZ(i, v.x + bx, v.y + by, v.z + bz);
       }
@@ -616,12 +616,12 @@ const crearRealismo = (() => {
       const [bx, by, bz, br] = blobs[bi];
       const dy = mezcla(-0.42, 1, azar()), giro = azar() * 6.283, rxz = Math.sqrt(1 - dy * dy);
       const d = V(Math.cos(giro) * rxz, dy, Math.sin(giro) * rxz);
-      const p = V(bx, by, bz).addScaledVector(d, br * mezcla(0.84, 1.1, azar()));
+      const hondo = azar(), p = V(bx, by, bz).addScaledVector(d, br * mezcla(0.72, 1.1, hondo));
       if (p.y < by - 0.45 * br) p.y = by - 0.45 * br + azar() * 0.05;
       const n = d.clone().lerp(V(azar() - 0.5, azar() - 0.3, azar() - 0.5).normalize(), 0.4).normalize();
       const u = V(azar() - 0.5, azar() - 0.5, azar() - 0.5).cross(n).normalize(), w = n.clone().cross(u);
       const s = tam * mezcla(0.78, 1.22, azar()) * Math.sqrt(br), alto = (p.y - y0) / (y1 - y0);
-      const l = Math.min(1.2, 0.62 + 0.52 * alto + (azar() - 0.5) * 0.24), c = new THREE.Color(l, l * mezcla(0.97, 1.04, azar()), l * 0.94);
+      const l = Math.min(1.25, (0.5 + 0.62 * alto + (azar() - 0.5) * 0.22) * mezcla(0.66, 1.08, hondo)), calido = azar(), c = new THREE.Color(l * mezcla(0.88, 1.12, calido), l * mezcla(0.98, 1.04, calido), l * mezcla(1, 0.78, calido));
       const luz = d.clone().lerp(ARRIBA, 0.25).lerp(n, 0.3).normalize(), f = 0.25 + alto * 0.45 + azar() * 0.25;
       const v = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].map(([su, sw, tu, tv]) => a.vertice(p.clone().addScaledVector(u, su * s).addScaledVector(w, sw * s), luz, c, f, tu, tv));
       a.cara(v[0], v[1], v[2]); a.cara(v[0], v[2], v[3]);
@@ -725,6 +725,50 @@ const crearRealismo = (() => {
       return conReflejo(material, ventanas ? 2.2 : 1);
     }
 
+    /* Suelo: pasto, arena y caminos con grano fino por posición en el mundo. «tipo» es un mapa pintado:
+       rojo = arena, verde = qué tan corto está el pasto, azul = agua (medio) y camino (lleno). Con ese mapa
+       además se calcula el relieve: búnkers hundidos y pasto cortado más bajo que el rough. */
+    function suelo(material, { tipo = null, paso = [0, 0] } = {}) {
+      if (tipo) material.defines = { ...(material.defines || {}), CON_TIPO: '' };
+      material.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, { uRuido: { value: ruido }, uTipo: { value: tipo }, uSol: { value: sol.position.clone().normalize() }, uPaso: { value: new THREE.Vector2(...paso) } });
+        s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo; uniform sampler2D uRuido, uTipo; uniform vec3 uSol; uniform vec2 uPaso;')
+          .replace('#include <map_fragment>', `#include <map_fragment>
+          {
+            vec2 w = vMundo.xz;
+            vec3 fino = texture2D(uRuido, w / 3.1).rgb, hebra = texture2D(uRuido, w.yx / 1.3 + .31).rgb;
+            float brizna = texture2D(uRuido, w / 7.3 + .6).r - .5, mata = texture2D(uRuido, w / 21.).r - .5, mancha = texture2D(uRuido, w / 150. + .2).g - .5;
+            vec4 tp = vec4(0.); float hx = 0., hz = 0.;
+            #ifdef CON_TIPO
+              tp = texture2D(uTipo, vMapUv);
+              vec2 q = vMapUv + (fino.rb - .5) * uPaso * .9;   // un poco de desorden: el borde no sale en escalones
+              vec4 x1 = texture2D(uTipo, q + vec2(uPaso.x, 0.)) + texture2D(uTipo, q + vec2(uPaso.x * 2.2, 0.)), x0 = texture2D(uTipo, q - vec2(uPaso.x, 0.)) + texture2D(uTipo, q - vec2(uPaso.x * 2.2, 0.));
+              vec4 z1 = texture2D(uTipo, q - vec2(0., uPaso.y)) + texture2D(uTipo, q - vec2(0., uPaso.y * 2.2)), z0 = texture2D(uTipo, q + vec2(0., uPaso.y)) + texture2D(uTipo, q + vec2(0., uPaso.y * 2.2));
+              x1 *= .5; x0 *= .5; z1 *= .5; z0 *= .5;
+              hx = (x1.r - x0.r) * 1.7 + (x1.g - x0.g) * .32; hz = (z1.r - z0.r) * 1.7 + (z1.g - z0.g) * .32;
+            #endif
+            float arena = smoothstep(.3, .6, tp.r), camino = smoothstep(.7, .9, tp.b), agua = smoothstep(.2, .4, tp.b) * (1. - camino);
+            float largo = mix(1., .34, tp.g) * (1. - arena) * (1. - camino) * (1. - agua);
+            float pasto = 1. + largo * ((fino.r - .5) * .7 + (hebra.b - .5) * .42 + brizna * .5 + mata * .45) + mancha * .22 * (1. - arena) * (1. - agua);
+            vec3 tinte = mix(vec3(1.08, 1., .86), vec3(.92, 1.03, 1.05), clamp(.5 + mancha * 1.7 + mata * .7, 0., 1.));
+            vec3 c = diffuseColor.rgb * pasto * mix(vec3(1.), tinte, largo);
+            // arena: grano, ondas del rastrillo y tono más claro donde le da el sol
+            float cerca = 1. - smoothstep(.12, .4, fwidth(w.x) + fwidth(w.y));
+            float grano = (hebra.b - .5) * .2 + (fino.r - .5) * .14 + mata * .1;
+            float ondas = sin((w.x * .8 + w.y * .6) * 7.5 + mata * 10.) * .05 * cerca;
+            c = mix(c, diffuseColor.rgb * vec3(1.03, 1.01, .97) * (1. + grano + ondas), arena);
+            c *= 1. + camino * ((hebra.b - .5) * .34 + (fino.r - .5) * .16);
+            float luz = clamp(dot(normalize(vec3(hx, 1., hz)), uSol) / uSol.y, .55, 1.32);
+            diffuseColor.rgb = c * luz;
+          }`);
+      };
+      material.customProgramCacheKey = () => 'suelo' + (tipo ? 1 : 0);
+      material.needsUpdate = true;
+      return material;
+    }
+
     /* Plantas: el viento las mueve y la luz las atraviesa */
     function follaje({ viento = 1, trasluz = 0.5, rugosidad = 0.62, mapa = null, esfera = false } = {}) {
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: rugosidad, map: mapa, forceSinglePass: true });
@@ -771,25 +815,36 @@ const crearRealismo = (() => {
 
       /* Árboles: masa oscura adentro y follaje de hojas afuera */
       const tipos = [
-        { lista: grupos.redondo, blobs: [[0, 0, 0, 1], [0.72, 0.12, 0.22, 0.68], [-0.62, 0.08, -0.32, 0.74], [0.08, 0.52, -0.12, 0.7], [-0.12, 0.02, 0.72, 0.64], [0.3, -0.05, -0.7, 0.6]], hojas: movil ? 80 : 150, tam: 0.4 },
-        { lista: grupos.alto, blobs: [[0, 0, 0, 0.85], [0.12, 0.75, 0.05, 0.68], [-0.05, 1.45, 0, 0.5], [0.05, 2, 0, 0.3]], hojas: movil ? 80 : 150, tam: 0.44 },
+        { lista: grupos.redondo, blobs: [[0, 0, 0, 1], [0.72, 0.12, 0.22, 0.68], [-0.62, 0.08, -0.32, 0.74], [0.08, 0.52, -0.12, 0.7], [-0.12, 0.02, 0.72, 0.64], [0.3, -0.05, -0.7, 0.6]], hojas: movil ? 180 : 230, tam: movil ? 0.37 : 0.33 },
+        { lista: grupos.alto, blobs: [[0, 0, 0, 0.85], [0.12, 0.75, 0.05, 0.68], [-0.05, 1.45, 0, 0.5], [0.05, 2, 0, 0.3]], hojas: movil ? 160 : 210, tam: movil ? 0.4 : 0.36 },
       ];
       const matMasa = new THREE.MeshLambertMaterial({ vertexColors: true });
       const matHojas = follaje({ mapa: texturaHojas(), esfera: true, trasluz: 0.3, viento: 0.5, rugosidad: 0.7 });
       const tonos = ['#5d8a3c', '#4c7a33', '#6c9440', '#557f36', '#7d9a45', '#456f30', '#64883a', '#3f6a35', '#6f8c3a'].map((c) => new THREE.Color(c));
-      const troncos = [];
+      const troncos = [], cortezas = [], CORTEZA = ['#6b5a48', '#5a4a3c', '#7a6652', '#4e4238', '#6f5e55'].map((c) => new THREE.Color(c));
       tipos.forEach((tp, k) => {
         const ms = [], cs = [];
         for (const t of tp.lista) {
           ms.push(matriz(V(t.x, 3.4 + t.h * 0.55, t.z), t.a * 6.28, V(t.w, t.h, t.w)));
-          cs.push(tonos[(t.b * 90 | 0) % tonos.length].clone().multiplyScalar(mezcla(0.88, 1.1, azar())));
-          troncos.push(matriz(V(t.x, 0, t.z), t.a * 6.28, V(1, (3.6 + t.h * 0.5) / 6, 1)));
+          // de vez en cuando una jacaranda en flor
+          cs.push(k === 0 && elige() < 0.045 ? new THREE.Color('#b9a0f2').multiplyScalar(mezcla(0.9, 1.08, azar())) : tonos[(t.b * 90 | 0) % tonos.length].clone().multiplyScalar(mezcla(0.88, 1.1, azar())));
+          const grueso = mezcla(0.85, 1.25, azar()) * (k ? 0.8 : 1);
+          troncos.push(matriz(V(t.x, 0, t.z), t.a * 6.28, V(grueso, (3.6 + t.h * 0.5) / 6, grueso)));
+          cortezas.push(CORTEZA[azar() * CORTEZA.length | 0].clone().multiplyScalar(mezcla(0.85, 1.15, azar())));
         }
-        repetir(copaMasa(tp.blobs, azar, 1), matMasa, ms, { colores: cs.map((c) => c.clone().multiplyScalar(0.5)) });
+        repetir(copaMasa(tp.blobs, azar, 1), matMasa, ms, { colores: cs.map((c) => c.clone().multiplyScalar(0.8)) });
         repetir(copaHojas(tp.blobs, tp.hojas, tp.tam, 60 + k), matHojas, ms, { colores: cs, sombra: false, orden: 36 });
       });
-      const tronco = new THREE.CylinderGeometry(0.38, 0.8, 6, 7); tronco.translate(0, 3, 0);
-      repetir(tronco, new THREE.MeshLambertMaterial({ color: '#4a3d2e' }), troncos, { orden: 34 });
+      // tronco con raíz ancha, leve curva y ramas que entran a la copa; corteza con veta
+      const tallo = new THREE.CylinderGeometry(0.3, 0.46, 6, 10, 8); tallo.translate(0, 3, 0);
+      { const P = tallo.attributes.position;
+        for (let i = 0; i < P.count; i++) { const y = P.getY(i), raiz = 1 + 0.95 * Math.max(0, 1 - y / 0.9) ** 2 * (1 + 0.35 * Math.sin(Math.atan2(P.getZ(i), P.getX(i)) * 5)); P.setXYZ(i, P.getX(i) * raiz + Math.sin(y * 0.8) * 0.13, y, P.getZ(i) * raiz + Math.sin(y * 0.55 + 1) * 0.1); }
+        tallo.computeVertexNormals(); }
+      const ramas = [0.4, 2.5, 4.6].map((g, i) => {
+        const r = new THREE.CylinderGeometry(0.09, 0.2, 3.4, 6, 1); r.translate(0, 1.7, 0); r.rotateZ(-0.62 - i * 0.12); r.rotateY(g); r.translate(Math.sin(4.2 * 0.8) * 0.13, 4.2 + i * 0.25, 0); return r;
+      });
+      const matCorteza = acabado(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), { escala: 1.1, medio: 0.3, grande: 0.25, grano: 0.12, relieve: 0.05, veta: [3.2, 0.3], pie: 0.25, pieAlto: 1.3 });
+      repetir(mergeGeometries([tallo, ...ramas]), matCorteza, troncos, { colores: cortezas, orden: 34 });
 
       /* Palmeras: hojas nuevas casi verticales, maduras arqueadas y, abajo, algunas secas */
       const pares = movil ? 10 : 16, ancho = movil ? 3.4 : 2.4, VERDE = { colorBase: 0x46662c, colorPunta: 0x86a148 };
@@ -877,7 +932,7 @@ const crearRealismo = (() => {
       }
     }
 
-    return { acabado, agua, bosque, cuadro, cuenta, reflejo: conReflejo, bruma: DIA.horizonte };
+    return { acabado, agua, bosque, suelo, cuadro, cuenta, reflejo: conReflejo, bruma: DIA.horizonte };
   };
 })();
 
@@ -1173,7 +1228,7 @@ bx0 -= 30; bx1 += 30; bz0 -= 30; bz1 += 30;
   relleno(C.tee, '#5f8a3c', 2); relleno(C.tee, '#86b254', .4);
   // búnkers con borde y sombra del labio
   relleno(C.bunker, '#557638', 2.5);
-  relleno(C.bunker, '#e2d3a2', .3);
+  relleno(C.bunker, '#e9dcb0', .3);
   for (const f of C.bunker) { g.save(); ruta(f); g.clip(); g.lineWidth = 2.6; g.translate(1, -1); g.strokeStyle = 'rgba(120,100,60,.55)'; ruta(f); g.stroke(); g.translate(-2, 2); g.strokeStyle = 'rgba(255,250,225,.6)'; ruta(f); g.stroke(); g.restore(); }
   // greens: collar, superficie y corte cruzado
   g.strokeStyle = '#78a548'; g.lineWidth = 5; g.shadowColor = '#78a548'; g.shadowBlur = 2 * S; for (const f of C.green) { ruta(f); g.stroke(); } g.shadowBlur = 0; g.shadowColor = 'transparent';
@@ -1188,7 +1243,15 @@ bx0 -= 30; bx1 += 30; bz0 -= 30; bz1 += 30;
   // recorte suave en el lindero
   const mk = document.createElement('canvas'); mk.width = TW; mk.height = TH; const gm = mk.getContext('2d'); metros(gm); relleno([C.limite], '#000', 2.5, gm);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mk, 0, 0); g.globalCompositeOperation = 'source-over';
-  planoTex(cv, bx0, bz0, bx1, bz1, 2, { transparent: true });
+  // mapa de tipos de suelo para el detalle y el relieve (ver real.suelo): rojo arena, verde pasto corto, azul agua y camino
+  const E = 2, tipos = document.createElement('canvas'); tipos.width = TW / E; tipos.height = Math.ceil(TH / E); const gt = tipos.getContext('2d');
+  gt.fillStyle = '#000'; gt.fillRect(0, 0, tipos.width, tipos.height); gt.setTransform(S / E, 0, 0, S / E, -bx0 * S / E, -bz0 * S / E); gt.lineJoin = gt.lineCap = 'round';
+  relleno(C.fairway, 'rgb(0,128,0)', 1.2 / E, gt); relleno(C.practica, 'rgb(0,128,0)', 1.2 / E, gt); relleno(C.agua, 'rgb(0,0,120)', .4 / E, gt);
+  gt.strokeStyle = 'rgb(0,0,255)'; gt.lineWidth = 2.5; for (const f of C.caminos) { ruta(f, false, gt); gt.stroke(); }
+  relleno(C.tee, 'rgb(0,200,0)', .5 / E, gt); relleno(C.bunker, 'rgb(255,0,0)', 1.1 / E, gt); relleno(C.green, 'rgb(0,255,0)', .9 / E, gt);
+  for (const e of C.edificios) if (e.t === 'cancha' || e.t === 'alberca') relleno([e.p], 'rgb(0,0,120)', 0, gt);
+  const mt = new THREE.CanvasTexture(tipos); mt.anisotropy = ANISO;
+  real.suelo(planoTex(cv, bx0, bz0, bx1, bz1, 2, { transparent: true }).material, { tipo: mt, paso: [1.3 / (bx1 - bx0), 1.3 / (bz1 - bz0)] });
 }
 // entorno: lotes, calles y grano, apagado para que el campo resalte
 {
@@ -1205,15 +1268,7 @@ bx0 -= 30; bx1 += 30; bz0 -= 30; bz1 += 30;
   const gr = g.createRadialGradient(0, 0, 950, 0, 0, R); gr.addColorStop(0, 'rgba(102,112,79,0)'); gr.addColorStop(1, LEJOS); g.fillStyle = gr; g.fillRect(-R, -R, 2 * R, 2 * R);
   const f = new THREE.PlaneGeometry(16000, 16000); f.rotateX(-Math.PI / 2);
   const fm = new THREE.Mesh(f, new THREE.MeshBasicMaterial({ color: LEJOS, depthTest: false, depthWrite: false })); fm.renderOrder = 0; scene.add(fm);
-  planoTex(cv, -R, -R, R, R, 1);
-}
-// detalle fino de pasto para los acercamientos (se multiplica sobre el campo)
-{
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d');
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 512); x.lineWidth = 1;
-  for (let i = 0; i < 26000; i++) { const X = rt() * 512, Y = rt() * 512, a = rt() * Math.PI, l = 2 + rt() * 5; x.globalAlpha = .08 + rt() * .2; x.strokeStyle = rt() < .7 ? '#55683f' : '#c9d39a'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); x.stroke(); }
-  const m = planoTex(cv, -1900, -1900, 1900, 1900, 3, { transparent: true, blending: THREE.MultiplyBlending, fog: false, toneMapped: false });
-  m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set(3800 / 18, 3800 / 18);
+  real.suelo(planoTex(cv, -R, -R, R, R, 1).material);
 }
 // agua: refleja el cielo y lleva ondas que avanzan
 capa(C.agua, real.agua(), 4);
@@ -1352,7 +1407,7 @@ const nombreGolpe = (d) => d <= -3 ? 'Albatros' : d === -2 ? 'Águila' : d === -
 // figuras de jugadores y carrito
 const fig = crearFiguras({ scene, reflejo: real.reflejo });
 const gente = fig.jugadores(JUG.length, (i) => JUG[i] === YO ? '#63b3ff' : JUG[i].cat.c);
-const carro3d = fig.carrito();
+const carros3d = [fig.carrito(), fig.carrito()];
 // a tamaño real de cerca; más grandes conforme la cámara se aleja, para que no se pierdan
 const tamano = () => Math.max(1.3, Math.min(3.4, cam.position.distanceTo(ctl.target) / 75));
 // patrocinador en el campo: letrero en el tee, logotipo pintado en el pasto y techo del carrito
@@ -1372,16 +1427,19 @@ const tamano = () => Math.max(1.3, Math.min(3.4, cam.position.distanceTo(ctl.tar
       const b = en(h.tr, h.tr.len * (h.par === 3 ? .5 : .64)), piso = new THREE.Mesh(new THREE.CircleGeometry(h.par === 3 ? 11 : 15, 48), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: .82, depthTest: false, depthWrite: false }));
       piso.rotation.set(-Math.PI / 2, 0, Math.atan2(-b.dx, -b.dz)); piso.rotation.order = 'YXZ'; piso.rotation.set(-Math.PI / 2, Math.atan2(-b.dx, -b.dz), 0); piso.position.set(b.x, 0, b.z); piso.renderOrder = 5; scene.add(piso);
     }
-    const techo = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), cara); techo.rotation.x = -Math.PI / 2; techo.position.set(-.13, carro3d.techo, 0); techo.renderOrder = 47; carro3d.add(techo);
+    for (const c3 of carros3d) { const techo = new THREE.Mesh(new THREE.CircleGeometry(.5, 32), cara); techo.rotation.x = -Math.PI / 2; techo.position.set(-.13, c3.techo, 0); techo.renderOrder = 47; c3.add(techo); }
     renderer.shadowMap.needsUpdate = true;
   };
   im.src = PAT.img;
 }
 const RUTA = trazo(pares(C.ruta));
-const carro = { s: RUTA.len * .31, dir: 1, pausa: 0, x: 0, z: 0, destino: null };
+// dos carritos bar: cada uno recorre su mitad de la red de caminos y atiende los pedidos de esa zona
+const CARROS = [0, 1].map((i) => { const s = RUTA.len * (i ? .78 : .31), q = en(RUTA, s); return { i, nom: `Carrito ${i + 1}`, s, dir: i ? -1 : 1, pausa: 0, x: q.x, z: q.z, destino: null, lo: i * RUTA.len / 2, hi: (i + 1) * RUTA.len / 2, g3d: carros3d[i] }; });
+const carroDe = (x, z) => CARROS[masCerca(x, z) < RUTA.len / 2 ? 0 : 1];
+let carro = CARROS[0], visto = CARROS[0];   // el que atiende mi zona y el que sigue la cámara
+function miCarro() { if (pedido.estado !== 'camino') { const l = lugar(YO.g, -1); carro = carroDe(l.x, l.z); } return carro; }
 const VEL_PASEO = 20, VEL_ENTREGA = 75, REAL = 4.2; // m/s de demo y m/s reales del carrito
 function masCerca(x, z) { let best = 0, bd = 1e9; for (let i = 0; i < RUTA.p.length; i++) { const d = Math.hypot(RUTA.p[i][0] - x, RUTA.p[i][1] - z); if (d < bd) { bd = d; best = i; } } return RUTA.L[best]; }
-function tramo(a, b) { return ((b - a + RUTA.len * 1.5) % RUTA.len) - RUTA.len / 2; }
 function hoyoCerca(x, z) { let best = HOYOS[0], bd = 1e9; for (const h of HOYOS) for (let i = 1; i < h.tr.p.length; i++) { const d = distSeg(x, z, h.tr.p[i - 1], h.tr.p[i]); if (d < bd) { bd = d; best = h; } } return best; }
 
 // ---------- marcas HTML ----------
@@ -1391,7 +1449,7 @@ marca('rot', '<b>Casa club</b>', () => CLUB, 16);
 if (PRACTICA) marca('rot', '<b>Campo de práctica</b>', () => PRACTICA, 2);
 HOYOS.forEach((h) => { h.mk = marca('hoyo', h.n + (PAT.hoyos[h.n] ? logo(17) : ''), () => h.tee, 3, () => abrir({ tab: 'hoyos', hoyo: h.n })); h.mk.el.setAttribute('aria-label', 'Hoyo ' + h.n); });
 GRUPOS.forEach((g) => { g.mk = marca('grupo' + (g === YO.g ? ' mio' : ''), '', () => { const l = lugar(g, -1); return [l.x, l.z]; }, 7, () => abrir({ tab: 'marcadores', grupo: g.i })); g.mk.el.style.setProperty('--c', g.cat.c); });
-const mkCarro = marca('carro', '<span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10V6.5h8l3 2V10z"/><circle cx="4.8" cy="11.2" r="1.3"/><circle cx="11" cy="11.2" r="1.3"/></svg>Carrito bar</span>', () => [carro.x, carro.z], 9, () => { abrir({ tab: 'carrito' }); irACarro(); });
+CARROS.forEach((c) => { c.mk = marca('carro', `<span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10V6.5h8l3 2V10z"/><circle cx="4.8" cy="11.2" r="1.3"/><circle cx="11" cy="11.2" r="1.3"/></svg>${c.nom}</span>`, () => [c.x, c.z], 9, () => { abrir({ tab: 'carrito' }); irACarro(c); }); });
 
 // ---------- hoja deslizable del teléfono ----------
 const panel = $('#panel'), zona = $('#zona'), NAV = 58, CAB = 84;
@@ -1470,7 +1528,7 @@ function vistaPunto(x, z, d = 330, ms) {
   const el = 46 * Math.PI / 180; volar(V(x, 0, z), V(x + o.x * d * Math.cos(el), d * Math.sin(el), z + o.z * d * Math.cos(el)), ms);
 }
 const irAGrupo = (g) => { const l = lugar(g, -1); vistaPunto(l.x, l.z); };
-const irACarro = () => { vistaPunto(carro.x, carro.z, 520); seguir = true; };
+const irACarro = (c = miCarro()) => { visto = c; vistaPunto(c.x, c.z, 520); seguir = true; };
 
 function medida() { const w = caja.clientWidth, h = caja.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); aplicaDesp(); }
 new ResizeObserver(() => { medida(); }).observe(caja);
@@ -1570,16 +1628,16 @@ function vHoyo() {
   <div style="display:flex;gap:8px">${h.n > 1 ? `<button class="btn sec" style="flex:1" data-hoyo="${h.n - 1}">← Hoyo ${h.n - 1}</button>` : ''}${h.n < 18 ? `<button class="btn sec" style="flex:1" data-hoyo="${h.n + 1}">Hoyo ${h.n + 1} →</button>` : ''}</div>`;
 }
 const dinero = (n) => '$' + n.toLocaleString('es-MX');
-function etaCarro() { const l = lugar(YO.g, -1); return Math.max(1, Math.round(Math.abs(tramo(carro.s, masCerca(l.x, l.z))) / REAL / 60)); }
+function etaCarro() { const l = lugar(YO.g, -1), c = miCarro(); return Math.max(1, Math.round(Math.abs(masCerca(l.x, l.z) - c.s) / REAL / 60)); }
 function vCarrito() {
-  const hc = hoyoCerca(carro.x, carro.z), e = estado(YO.g); let n = 0, tot = 0;
+  miCarro(); const hc = hoyoCerca(carro.x, carro.z), e = estado(YO.g); let n = 0, tot = 0;
   for (const m of MENU) { n += pedido.cant[m.id] || 0; tot += (pedido.cant[m.id] || 0) * m.p; }
   const estadoHtml = pedido.estado ? `<div class="tarjeta"><h3>Tu pedido · ${dinero(pedido.total)}</h3><div class="etapas">
     <div class="ok"><i></i>Pedido recibido en el carrito</div>
     <div class="ok"><i></i><span id="eta">${pedido.estado === 'camino' ? `Va en camino al hoyo ${pedido.hoyo} · llega en ~${etaCarro()} min` : 'Llegó contigo'}</span></div>
     <div class="${pedido.estado === 'entregado' ? 'ok' : ''}"><i></i>Entregado</div></div>
     <button class="btn sec" data-act="ver-carro">Seguir el carrito en el mapa</button></div>` :
-    `<div class="tarjeta"><div class="datos" style="grid-template-columns:1fr 1fr"><div><b>Hoyo ${hc.n}</b><span>El carrito anda por</span></div><div><b id="eta">~${etaCarro()} min</b><span>De donde estás</span></div></div><button class="btn sec" data-act="ver-carro">Ver el carrito en el mapa</button></div>`;
+    `<div class="tarjeta"><div class="datos" style="grid-template-columns:1fr 1fr"><div><b>Hoyo ${hc.n}</b><span>El carrito ${carro.i + 1} anda por</span></div><div><b id="eta">~${etaCarro()} min</b><span>De donde estás</span></div></div><button class="btn sec" data-act="ver-carro">Ver el carrito en el mapa</button></div><p class="nota">Hay 2 carritos bar en el campo. Te atiende el de tu zona.</p>`;
   return `<div><h2>Carrito bar</h2><p class="nota">Pide desde donde estés: el carrito ve tu ubicación y te lo lleva.</p></div>${tira('Carrito bar presentado por')}${estadoHtml}
   ${pedido.estado === 'camino' ? '' : `<h3>Menú</h3><div>${MENU.map((m) => `<div class="prod"><div><b>${m.n}</b><small>${m.d ? m.d + ' · ' : ''}${dinero(m.p)}</small></div><div class="paso"><button data-act="menos" data-id="${m.id}" aria-label="Quitar ${m.n}">−</button><output>${pedido.cant[m.id] || 0}</output><button data-act="mas" data-id="${m.id}" aria-label="Agregar ${m.n}">+</button></div></div>`).join('')}</div>
   <p class="nota">Productos y precios de ejemplo. El cobro se hace en la app y cada club define su menú.</p>
@@ -1627,9 +1685,9 @@ vista.addEventListener('click', (ev) => {
   else if (d.act === 'ver-carro') { if (hoja === 'max') ponHoja('medio'); irACarro(); }
   else if (d.act === 'mas' || d.act === 'menos') { pedido.cant[d.id] = Math.max(0, Math.min(9, (pedido.cant[d.id] || 0) + (d.act === 'mas' ? 1 : -1))); pinta(true); }
   else if (d.act === 'pedir') {
-    const l = lugar(YO.g, -1); pedido.total = MENU.reduce((s, m) => s + (pedido.cant[m.id] || 0) * m.p, 0); pedido.estado = 'camino'; pedido.hoyo = estado(YO.g).hoyo.n; pedido.cant = {};
-    carro.destino = masCerca(l.x, l.z); carro.dir = Math.sign(tramo(carro.s, carro.destino)) || 1; carro.pausa = 0;
-    mkCarro.el.firstChild.lastChild.textContent = 'Va contigo'; pinta(false); irACarro();
+    const l = lugar(YO.g, -1); pedido.total = MENU.reduce((s, m) => s + (pedido.cant[m.id] || 0) * m.p, 0); miCarro(); pedido.estado = 'camino'; pedido.hoyo = estado(YO.g).hoyo.n; pedido.cant = {};
+    carro.destino = masCerca(l.x, l.z); carro.dir = Math.sign(carro.destino - carro.s) || 1; carro.pausa = 0;
+    carro.mk.el.firstChild.lastChild.textContent = 'Va contigo'; pinta(false); irACarro();
   }
   else if (d.act === 'juez') { juez = estado(YO.g).hoyo.n; pinta(true); }
 });
@@ -1683,18 +1741,19 @@ function cuadro(ahora) {
   gente.listo();
 
   // carrito
-  if (carro.pausa > 0) carro.pausa -= dt;
-  else if (carro.destino != null) {
-    const falta = tramo(carro.s, carro.destino);
-    if (Math.abs(falta) < VEL_ENTREGA * dt + 2) { carro.s = carro.destino; carro.destino = null; carro.pausa = 6; pedido.estado = 'entregado'; mkCarro.el.firstChild.lastChild.textContent = 'Carrito bar'; avisar('Tu pedido llegó: el carrito bar está contigo'); if (ui.tab === 'carrito') pinta(true); }
-    else { carro.dir = Math.sign(falta); carro.s += carro.dir * VEL_ENTREGA * dt; }
-  } else carro.s += carro.dir * VEL_PASEO * dt;
-  carro.s = (carro.s + RUTA.len) % RUTA.len;
-  { const q = en(RUTA, carro.s); carro.x = q.x; carro.z = q.z; carro3d.position.set(q.x, 0, q.z); carro3d.rotation.y = Math.atan2(-q.dz * carro.dir, q.dx * carro.dir); carro3d.scale.setScalar(K); mkCarro.alto = 2.3 * K + 1; }
+  for (const c of CARROS) {
+    if (c.pausa > 0) c.pausa -= dt;
+    else if (c.destino != null) {
+      const falta = c.destino - c.s;
+      if (Math.abs(falta) < VEL_ENTREGA * dt + 2) { c.s = c.destino; c.destino = null; c.pausa = 6; pedido.estado = 'entregado'; c.mk.el.firstChild.lastChild.textContent = c.nom; avisar('Tu pedido llegó: el carrito bar está contigo'); if (ui.tab === 'carrito') pinta(true); }
+      else { c.dir = Math.sign(falta); c.s += c.dir * VEL_ENTREGA * dt; }
+    } else { c.s += c.dir * VEL_PASEO * dt; if (c.s > c.hi) { c.s = c.hi; c.dir = -1; } else if (c.s < c.lo) { c.s = c.lo; c.dir = 1; } }
+    const q = en(RUTA, c.s); c.x = q.x; c.z = q.z; c.g3d.position.set(q.x, 0, q.z); c.g3d.rotation.y = Math.atan2(-q.dz * c.dir, q.dx * c.dir); c.g3d.scale.setScalar(K); c.mk.alto = 2.3 * K + 1;
+  }
 
   // cámara
   if (vuelo) { const k = Math.min(1, (ahora - vuelo.t0) / vuelo.ms), s = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; ctl.target.lerpVectors(vuelo.o0, vuelo.o1, s); cam.position.lerpVectors(vuelo.p0, vuelo.p1, s); if (k >= 1) vuelo = null; }
-  else if (seguir) { v3.set(carro.x - ctl.target.x, 0, carro.z - ctl.target.z).multiplyScalar(Math.min(1, dt * 4)); ctl.target.add(v3); cam.position.add(v3); }
+  else if (seguir) { v3.set(visto.x - ctl.target.x, 0, visto.z - ctl.target.z).multiplyScalar(Math.min(1, dt * 4)); ctl.target.add(v3); cam.position.add(v3); }
   { const meta = esMovil() ? Math.max(0, (tapa - CAB) / 2) : 0; if (Math.abs(meta - desp) > .5) { desp += (meta - desp) * Math.min(1, dt * 9); aplicaDesp(); } }
   if (zoomMeta) { const f = Math.min(1, dt * 14); ctl.target.lerp(zoomMeta.o, f); cam.position.lerp(zoomMeta.p, f); if (cam.position.distanceTo(zoomMeta.p) < .5) zoomMeta = null; }
   real.cuadro(ahora, cam, ctl, QUIETO);
@@ -1725,7 +1784,7 @@ scene.traverse((o) => { if (o.isMesh && o.renderOrder >= 30) o.material.transpar
 pinta(false);
 $('#carga').remove();
 requestAnimationFrame(cuadro);
-window.__demo = { cam, ctl, ui, abrir, vistaCampo, vistaHoyo, HOYOS, carro, avanzar: (s) => { T += s; }, grupo: (modo) => { for (const g of GRUPOS) { const l = lugar(g, -1); if (modo ? l.u > .2 && l.u < .8 : l.u === 0 || l.u === 1) return l; } return lugar(GRUPOS[0], -1); }, agua: C.agua[0].slice(0, 2), info: () => ({ ...real.cuenta, triangulos: renderer.info.render.triangles, llamadas: renderer.info.render.calls }) };
+window.__demo = { cam, ctl, ui, abrir, vistaCampo, vistaHoyo, HOYOS, get carro() { return carro; }, CARROS, bunker: C.bunker[3].slice(0, 2), avanzar: (s) => { T += s; }, grupo: (modo) => { for (const g of GRUPOS) { const l = lugar(g, -1); if (modo ? l.u > .2 && l.u < .8 : l.u === 0 || l.u === 1) return l; } return lugar(GRUPOS[0], -1); }, agua: C.agua[0].slice(0, 2), info: () => ({ ...real.cuenta, triangulos: renderer.info.render.triangles, llamadas: renderer.info.render.calls }) };
 </script>
 </body>
 </html>
