@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Mapa en vivo de golf</title>
-<meta name="claude:search" content="Demostración de un mapa 3D en vivo para un torneo de golf: los 18 hoyos del campo, la ubicación de cada grupo de jugadores y del carrito bar, y marcadores por categoría que se actualizan solos. Se pueden abrir hoyos y jugadores, anotar golpes y putts del grupo hoyo por hoyo, firmar la tarjeta, pedir al carrito bar y consultar reglas o llamar al juez. Datos simulados, estilo oscuro verde con panel lateral.">
+<meta name="claude:search" content="Demostración de un mapa 3D en vivo para un torneo de golf: los 18 hoyos del campo, la ubicación de cada grupo de jugadores y del carrito bar, y marcadores por categoría que se actualizan solos. Se pueden abrir hoyos y jugadores, anotar los golpes hoyo por hoyo eligiendo a quién anotas, firmar la tarjeta, pedir al carrito bar y consultar reglas o llamar al juez. Datos simulados, estilo oscuro verde con panel lateral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +106,7 @@ button.fila:hover{background:var(--panel-2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;background:var(--lima);color:var(--tinta);font-weight:780;font-size:.92rem}
 .btn:hover{filter:brightness(1.07)}
 .btn.sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28)}
+a.btn{text-decoration:none}a.btn.sec{color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .tj{display:grid;grid-template-columns:3.4rem repeat(9,minmax(0,1fr));font-variant-numeric:tabular-nums;font-size:.84rem;text-align:center;row-gap:3px}
 .tj span{padding:3px 0;display:grid;place-items:center}
@@ -214,7 +215,7 @@ button.res:hover{background:var(--panel-2)}
 #captura.ver{opacity:1;visibility:visible;transition:opacity .22s}
 .cap{--t:#0c2b1f;--t2:#47635a;--pil:#dfece4;background:#fff;color:var(--t);border-radius:20px 20px 0 0;max-height:calc(100% - 28px);display:flex;flex-direction:column;transform:translateY(102%);transition:transform .32s var(--suave);outline:0;font-variant-numeric:tabular-nums}
 #captura.ver .cap{transform:none}
-.cap button:focus-visible,.cap g:focus-visible{outline:3px solid #0a7a49;outline-offset:2px}
+.cap button:focus-visible{outline:3px solid #0a7a49;outline-offset:2px}
 .cap .jala{flex:none;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:7px;touch-action:none;cursor:grab;font-size:.82rem;font-weight:650;color:var(--t2);width:100%}
 .cap .jala i{width:42px;height:4px;border-radius:9px;background:#bcd0c5}
 .cap .cj{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:0 16px 12px;border-bottom:1px solid #d9e6de}
@@ -224,42 +225,18 @@ button.res:hover{background:var(--panel-2)}
 .cap .entra:hover{background:#0c6d45}
 .cap .cu{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 12px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
 .cap h4{font-size:.88rem;font-weight:650;color:var(--t2);text-align:center;margin-bottom:8px}
-.cap .f1{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:start}
-.col{width:64px;height:196px;border-radius:32px;background:var(--pil);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px}
-.col button,.ren button{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(12,43,31,.16);display:grid;place-items:center;color:var(--t);touch-action:manipulation;flex:none}
-.col button:active,.ren button:active{transform:scale(.94)}
-.col button:disabled,.ren button:disabled{opacity:.45;cursor:default}
-.col svg,.ren svg{width:20px;height:20px}
-.col output{text-align:center;font-weight:800;font-size:1.9rem;line-height:1}
-.col output small{display:block;margin-top:4px;font-size:.72rem;font-weight:700;color:var(--t2);white-space:nowrap}
-.col output small.baja{color:#c2321f}
-.disco{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.disco h4{margin:0}
-.disco svg{width:100%;max-width:210px;height:auto;display:block;touch-action:manipulation}
-.disco g{cursor:pointer}
-.disco g path.a,.disco g circle{fill:var(--pil);stroke:var(--pil);stroke-width:5;stroke-linejoin:round}
-.disco g:hover path.a{fill:#cfe2d7;stroke:#cfe2d7}
-.disco g path.f{fill:none;stroke:#5d7c70;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.disco g[aria-pressed="true"] path.a,.disco g[aria-pressed="true"] circle{fill:var(--lima);stroke:var(--lima)}
-.disco g[aria-pressed="true"] path.f{stroke:var(--t)}
-.disco text{font:800 13px var(--fuente);font-stretch:86%;fill:var(--t);text-anchor:middle;dominant-baseline:central}
-.falla{padding:8px 14px;border-radius:99px;background:var(--pil);font-weight:700;font-size:.82rem;color:var(--t2)}
-.falla[aria-pressed="true"]{background:var(--lima);color:var(--t)}
-.cap hr{border:0;border-top:1px solid #d9e6de;margin:0}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ren{display:flex;align-items:center;justify-content:space-between;border-radius:99px;background:var(--pil);padding:5px}
-.ren button{width:40px;height:40px}.ren output{font-weight:750;font-size:.9rem;text-align:center;line-height:1.1}
-.f3{display:grid;grid-template-columns:auto auto;justify-content:space-around;gap:10px}
-.f3 .gr{display:flex;gap:12px}
-.toca{position:relative;width:62px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.74rem;font-weight:600;line-height:1.15;color:var(--t2);text-align:center;touch-action:manipulation}
-.toca span{width:48px;height:48px;border-radius:50%;background:var(--pil);display:grid;place-items:center;color:var(--t)}
-.toca svg{width:27px;height:27px}
-.toca.si span{background:var(--lima)}
-.toca em{position:absolute;right:4px;top:-4px;min-width:20px;height:20px;border-radius:99px;background:var(--t);color:#fff;font-style:normal;font-weight:800;font-size:.76rem;display:grid;place-items:center;border:2px solid #fff;box-sizing:content-box}
-.modo{align-self:center;display:flex;gap:4px;padding:4px;border-radius:12px;background:#edf3ef}
-.modo button{padding:9px 16px;border-radius:9px;font-weight:700;font-size:.86rem;color:var(--t2)}
-.modo button[aria-pressed="true"]{background:#0a5c3a;color:#fff}
-.tir{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #d9e6de;padding:0 8px calc(10px + env(safe-area-inset-bottom))}
+.cap .uno{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px}
+.cap .uno h4{margin:0}
+.cap .golpes{display:flex;align-items:center;gap:22px;border-radius:99px;background:var(--pil);padding:10px}
+.cap .golpes button{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(12,43,31,.16);display:grid;place-items:center;color:var(--t);touch-action:manipulation}
+.cap .golpes button:active{transform:scale(.94)}
+.cap .golpes button:disabled{opacity:.45;cursor:default}
+.cap .golpes svg{width:24px;height:24px}
+.cap .golpes output{min-width:72px;text-align:center;font-weight:800;font-size:2.7rem;line-height:1;font-variant-numeric:tabular-nums}
+.cap .golpes output small{display:block;margin-top:6px;font-size:.8rem;font-weight:700;color:var(--t2);white-space:nowrap}
+.cap .golpes output small.baja{color:#c2321f}
+.cap .uno p{font-size:.84rem;color:var(--t2);text-align:center;max-width:290px}
+.tir{flex:none;display:grid;grid-template-columns:repeat(var(--n,4),1fr);border-top:1px solid #d9e6de;padding:0 8px calc(10px + env(safe-area-inset-bottom))}
 .tir button{padding:9px 2px 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:650;font-size:.84rem;border-top:3px solid transparent;margin-top:-1px;min-width:0;color:var(--t2)}
 .tir button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tir button[aria-current="true"]{border-top-color:#0a7a49;color:var(--t)}
@@ -290,11 +267,20 @@ button.res:hover{background:var(--panel-2)}
 .firma::before{content:'';position:absolute;left:22px;right:22px;bottom:34px;height:1px;background:rgba(7,22,15,.3);pointer-events:none}
 .firma span{position:absolute;left:0;right:0;bottom:11px;text-align:center;color:rgba(7,22,15,.66);font-size:.78rem;font-weight:600;pointer-events:none}
 .fijo{z-index:2}
+.opciones{display:flex;flex-direction:column;gap:8px}
+.opciones button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;padding:14px 14px 14px 16px;border-radius:14px;background:var(--panel-2);border:1px solid var(--linea)}
+.opciones button:hover{border-color:rgba(184,240,43,.55)}
+.opciones b{font-weight:750;font-size:1rem}.opciones span{grid-column:1;font-size:.84rem;color:var(--tenue)}
+.opciones svg{grid-row:1/3;grid-column:2;width:20px;height:20px;color:var(--lima)}
+.quien-es{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quien-es .nota{flex:1;min-width:0}
+.jg .otro{width:84px;font-size:.76rem;line-height:1.2;color:var(--tenue);text-align:center}
+.jg .val{width:74px;text-align:center;font-size:1.45rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.prelim{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:11px;background:rgba(255,210,122,.1);border:1px solid rgba(255,210,122,.3);color:#ffe2a6;font-size:.8rem;font-weight:600;line-height:1.3}
+.prelim svg{flex:none;width:16px;height:16px;margin-top:1px}
 @media (max-height:720px){
-  .cap .cu{gap:9px;padding-block:9px 8px}.col{height:178px;padding:7px}.disco{gap:6px}.disco svg{max-width:168px}.toca span{width:44px;height:44px}.cap .cj{padding-bottom:9px}.cap .entra{height:58px}
-  .modo button{padding:7px 16px}.falla{padding:7px 14px}
+  .cap .cu{gap:9px;padding-block:9px 8px}.cap .cj{padding-bottom:9px}.cap .entra{height:58px}.cap .golpes button{width:56px;height:56px}
 }
-@media (max-width:400px){.f3{gap:6px}.f3 .gr{gap:3px}.toca{width:56px}.toca em{right:1px}}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{padding:8px 13px;border-radius:99px;background:rgba(184,240,43,.13);border:1px solid rgba(184,240,43,.45);color:var(--lima);font-weight:700;font-size:.84rem}
 .pill:hover{background:rgba(184,240,43,.22)}
@@ -326,8 +312,7 @@ button.res:hover{background:var(--panel-2)}
   .tabs button{padding:11px 1px 9px;font-size:.74rem;font-stretch:88%}
   #b-anota{padding:9px 13px;font-size:.85rem}
   .mov .fila{grid-template-columns:1.9rem 1.6rem minmax(0,1fr) 2.7rem 2.2rem}
-  .cap{max-height:calc(100% - 8px)}.cap .f1{gap:8px}.col{width:56px}.col button{width:44px;height:44px}.toca{width:54px}.f3 .gr{gap:4px}.cap .cj{padding-inline:12px}.cap .cu{padding-inline:12px}
-  .toca{width:56px}.f3{gap:2px}.f3 .gr{gap:0}.cap .cj b small{display:none}.cap .jala{padding-block:6px 4px;gap:4px}
+  .cap{max-height:calc(100% - 8px)}.cap .cj{padding-inline:12px}.cap .cu{padding-inline:12px}.cap .cj b small{display:none}.cap .jala{padding-block:6px 4px;gap:4px}
   .tir{padding-bottom:6px}.tir button{padding-top:5px;gap:3px;font-size:.78rem}.tir i{width:26px;height:26px;font-size:.88rem}
   .tj.grupo{grid-template-columns:minmax(0,4rem) repeat(9,minmax(0,1fr))}.tj.grupo .s i{width:19px;height:19px;font-size:.76rem}.tj.grupo .et{font-size:.7rem;padding-right:3px}
   .fila{grid-template-columns:1.9rem minmax(0,1fr) 2.7rem 2rem 2.4rem;gap:4px;font-size:.88rem;padding-inline:2px}
@@ -1717,17 +1702,17 @@ function vMarcadores() {
   const pres = tira('Marcadores presentados por');
   const cat = CATS.find((c) => c.id === ui.cat), f = tabla(cat);
   return `${pres}<div class="cats">${CATS.map((c) => `<button data-cat="${c.id}" aria-pressed="${c === cat}" style="--c:${c.c}"><i></i>${c.n}</button>`).join('')}</div>
-  <p class="nota">${cat.neto ? 'Stableford por puntos, con hándicap' : cat.stb ? 'Stableford por puntos' : 'Stroke play, sin ventaja'} · ${cat.r} · ${f.length} jugadores</p>
+  <p class="nota">${cat.neto ? 'Stableford por puntos, con hándicap' : cat.stb ? 'Stableford por puntos' : 'Stroke play, sin ventaja'} · ${cat.r} · ${f.length} jugadores</p>${PRELIM}
   <div class="tabla"><div class="fila enc"><span>Pos</span><span>Jugador</span><span class="num">${cat.stb ? 'Puntos' : 'Al par'}</span><span class="num">Hoyos</span><span class="num">Golpes</span></div>${f.map((x) => filaJug(x, cat)).join('')}</div>
   <p class="nota">Los grupos salen por el hoyo 1 y por el 10. «F» es ronda terminada. Toca a un jugador para ver su tarjeta y dónde va.</p>`;
 }
 function tarjetaHoyos(j, desde) {
-  const n = jugados(j); let h = '<span class="et">Hoyo</span>', p = '<span class="et">Par</span>', s = '<span class="et">Golpes</span>', pt = '<span class="et">Puntos</span>', pu = '<span class="et">Putts</span>';
+  const n = jugados(j); let h = '<span class="et">Hoyo</span>', p = '<span class="et">Par</span>', s = '<span class="et">Golpes</span>', pt = '<span class="et">Puntos</span>';
   for (let i = desde; i < desde + 9; i++) {
     const k = (i - j.g.ini + 18) % 18, hoyo = HOYOS[i]; h += `<span class="h">${hoyo.n}</span>`; p += `<span>${hoyo.par}</span>`;
-    if (k < n) { const d = j.sc[k] - hoyo.par; s += `<span class="s"><i class="${d <= -2 ? 'eg' : d === -1 ? 'bd' : d === 1 ? 'bg' : d >= 2 ? 'db' : ''}">${j.sc[k]}</i></span>`; pt += `<span class="h" style="color:var(--lima)">${puntos(j, k)}</span>`; pu += `<span class="h">${j.det ? j.det[k].pu : ''}</span>`; } else { pu += '<span></span>'; s += '<span class="s"><i class="no">·</i></span>'; pt += '<span></span>'; }
+    if (k < n) { const d = j.sc[k] - hoyo.par; s += `<span class="s"><i class="${d <= -2 ? 'eg' : d === -1 ? 'bd' : d === 1 ? 'bg' : d >= 2 ? 'db' : ''}">${j.sc[k]}</i></span>`; pt += `<span class="h" style="color:var(--lima)">${puntos(j, k)}</span>`; } else { s += '<span class="s"><i class="no">·</i></span>'; pt += '<span></span>'; }
   }
-  return `<div class="tj">${h}${p}${s}${j.det ? pu : ''}${j.cat.stb ? pt : ''}</div>`;
+  return `<div class="tj">${h}${p}${s}${j.cat.stb ? pt : ''}</div>`;
 }
 function vJugador() {
   const j = JUG[ui.jug], t = total(j), e = estado(j.g), x = tabla(j.cat).find((y) => y.j === j);
@@ -1737,7 +1722,7 @@ function vJugador() {
   ${j.g === MIO && porAnotar() ? `<button class="btn" data-act="anotar">Anotar hoyo ${hoyoDe(MIO.anot).n}</button>` : ''}${j === YO && firma && firma.marcador ? '<p class="nota">Tarjeta firmada y entregada al comité.</p>' : ''}
   <button class="btn sec" data-act="ver-grupo" data-g="${j.g.i}">Ver en el mapa</button></div>
   <h3>Tarjeta</h3><div class="tarjeta">${tarjetaHoyos(j, j.g.ini)}${tarjetaHoyos(j, (j.g.ini + 9) % 18)}<p class="nota">Salió por el hoyo ${HOYOS[j.g.ini].n}; la tarjeta va en el orden en que juega. Círculo: birdie o mejor. Cuadro: bogey. Relleno: doble bogey o más.</p></div>
-  ${j.det && MIO.anot ? estadisticas(j) : ''}<h3>Juega con</h3><div class="gente">${j.g.jug.filter((o) => o !== j).map((o) => { const to = total(o); return `<button data-jug="${o.i}"><span>${esc(o.nom)}</span><b>${o.cat.stb ? to.pts + ' pts' : alPar(to.dif)}</b></button>`; }).join('')}</div>`;
+  <h3>Juega con</h3><div class="gente">${j.g.jug.filter((o) => o !== j).map((o) => { const to = total(o); return `<button data-jug="${o.i}"><span>${esc(o.nom)}</span><b>${o.cat.stb ? to.pts + ' pts' : alPar(to.dif)}</b></button>`; }).join('')}</div>`;
 }
 function vGrupo() {
   const g = GRUPOS[ui.grupo], e = estado(g);
@@ -1772,8 +1757,8 @@ function vHoyo() {
   <div style="display:flex;gap:8px">${h.n > 1 ? `<button class="btn sec" style="flex:1" data-hoyo="${h.n - 1}">← Hoyo ${h.n - 1}</button>` : ''}${h.n < 18 ? `<button class="btn sec" style="flex:1" data-hoyo="${h.n + 1}">Hoyo ${h.n + 1} →</button>` : ''}</div>`;
 }
 // ---------- anotar resultados ----------
-// La hoja de captura sigue la distribución que ya usan los golfistas: golpes y putts con + y −, disco de la salida,
-// bunkers y castigos, y un botón grande que registra y pasa al siguiente jugador.
+// La hoja de captura pide solo lo que cuenta en el torneo: los golpes de cada hoyo, con + y −, y un botón grande
+// que registra y pasa al siguiente jugador que te toca anotar.
 const hoyoDe = (k) => HOYOS[(MIO.ini + k) % 18];
 const porAnotar = () => Math.max(0, estado(MIO).hechos - MIO.anot);
 const marcaDe = (x, cat) => cat.stb ? x.pts + ' pts' : x.n ? alPar(x.dif) : '–';
@@ -1785,60 +1770,41 @@ const svg = (d, vb = 24, w = 1.8) => `<svg viewBox="0 0 ${vb} ${vb}" fill="none"
 const ICO = {
   mas: svg('<path d="M12 5v14M5 12h14"/>', 24, 2.4), menos: svg('<path d="M5 12h14"/>', 24, 2.4), izq: svg('<path d="m15 5-7 7 7 7"/>', 24, 2.6), der: svg('<path d="m9 5 7 7-7 7"/>', 24, 2.6),
   arriba: svg('<path d="m5 15 7-7 7 7"/>', 24, 2.4), abajo: svg('<path d="m5 9 7 7 7-7"/>', 24, 2.4), bandera: svg('<path d="M6 21V4l11 4-11 4.4"/>', 24, 2.4),
-  bf: svg('<path d="M5 21c.8-6.500 3.200-10.500 2.700-17h5.300c.6 6.500.4 11-1.200 17z"/><path d="M17.300 9.500c2.100-1.200 4.300.6 3.900 2.900-.3 1.800-1.700 1.900-2 3.500-.4 1.700-2.700 1.500-3-.3-.4-2.200-.7-5 1.100-6.100z" fill="currentColor"/>'),
-  bg: svg('<ellipse cx="9" cy="16" rx="7" ry="5.200"/><path d="M8.500 16V4l6 2.300-6 2.400"/><path d="M19.300 12c1.700-1 3.300.4 3 2.300-.2 1.500-1.300 1.700-1.600 3-.3 1.300-2 1.200-2.300-.3-.4-1.800-.6-4.100.9-5z" fill="currentColor"/>'),
-  agua: svg('<circle cx="12" cy="9" r="5"/><path d="M3 17.500c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0 3-1.500 4.500 0 3 1.500 4.500 0M6 21.200c1.500-1.300 3-1.300 4.500 0s3 1.300 4.500 0"/>'),
-  ob: svg('<path d="M5 20V6l1.500-2L8 6v14M16 20V6l1.500-2L19 6v14M2.500 20h19"/><circle cx="12" cy="12" r="1.700" fill="currentColor"/>'),
-  drop: svg('<circle cx="14" cy="15.500" r="4.500"/><path d="M4 5c5-1.500 9 .5 10 5M14 10l-2.800-2M14 10l1.900-2.800"/>'),
 };
 const PALOMA = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#b8f02b"/><path d="m7 12.4 3.4 3.4L17 9" stroke="#07160f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const PALOS = ['Driver', 'Madera 3', 'Madera 5', 'Híbrido', 'Hierro 4', 'Hierro 5', 'Hierro 6', 'Hierro 7', 'Hierro 8', 'Hierro 9', 'Pitching'];
-const SALIDA = { c: '', i: 'a la izquierda', d: 'a la derecha', l: 'larga', r: 'corta', ii: 'muy a la izquierda', dd: 'muy a la derecha', x: 'mal golpe' };
-// ronda de golpe a golpe de mi grupo, para que las estadísticas tengan con qué empezar
-{ const r = azar(31); for (const j of MIO.jug) j.det = j.sc0.map((g, k) => { const d = g - hoyoDe(k).par, a = r(); return { g, pu: Math.min(g - 1, d < 0 ? 1 : d > 1 && a < .4 ? 3 : a < .82 ? 2 : 1), sal: r() < .56 ? 'c' : r() < .5 ? 'i' : 'd', n: { agua: d > 1 && r() < .4 ? 1 : 0 } }; }); for (const j of MIO.jug) j.det0 = j.det.slice(); }
-let ent = null, borr = null, avanzado = false; // lo que se está capturando, lo ya registrado del hoyo sin guardar y el modo
+let ent = null, borr = null; // lo que se está capturando y lo ya registrado del hoyo sin guardar
+// a quién anota quien usa la demostración: cada jugador tiene un marcador en su grupo; David marca a Pablo y Pablo a David
+MIO.quien = null;
+const anotados = () => MIO.quien === 'yo' ? [YO] : MIO.quien === 'par' ? [YO, COMPA] : MIO.quien ? MIO.jug : [];
+const QUIEN = { yo: 'solo tus golpes', par: `tus golpes y los de ${esc(COMPA.nom)}`, todos: 'los golpes de los cuatro' };
+const PRELIM = `<p class="prelim">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.1"/>', 24, 2.2)}Resultados preliminares, sujetos a revisión final del comité.</p>`;
 
-function dial() {
-  const cx = 108, cy = 78, R = Math.PI / 180, P = (r, a) => `${(cx + r * Math.cos(a * R)).toFixed(1)} ${(cy + r * Math.sin(a * R)).toFixed(1)}`;
-  const sec = (r1, r2, a, m) => `M${P(r1, a - m * 1.0)}L${P(r2, a - m)}A${r2} ${r2} 0 0 1 ${P(r2, a + m)}L${P(r1, a + m)}A${r1} ${r1} 0 0 0 ${P(r1, a - m)}Z`;
-  const fl = (r, a, s = 7) => { const x = cx + r * Math.cos(a * R), y = cy + r * Math.sin(a * R), u = [Math.cos(a * R), Math.sin(a * R)], v = [-u[1], u[0]]; const q = (f, l) => `${(x + u[0] * f + v[0] * l).toFixed(1)} ${(y + u[1] * f + v[1] * l).toFixed(1)}`; return `M${q(-s * .4, -s)}L${q(s * .5, 0)}L${q(-s * .4, s)}`; };
-  const parte = (id, et, d, f) => `<g role="button" tabindex="0" data-k="s-${id}" data-sal="${id}" aria-pressed="${ent.sal === id}" aria-label="Salida ${et}"><path class="a" d="${d}"/><path class="f" d="${f}"/></g>`;
-  const h = hoyoDe(ent.k), c = h.par === 3 ? 'Green' : 'Fairway';
-  return `<svg viewBox="${avanzado ? '0 0 216 156' : '26 0 164 156'}">${parte('l', 'larga', sec(41, 73, 270, 37), fl(58, 270))}${parte('d', 'a la derecha', sec(41, 73, 0, 37), fl(58, 0))}${parte('r', 'corta', sec(41, 73, 90, 37), fl(58, 90))}${parte('i', 'a la izquierda', sec(41, 73, 180, 37), fl(58, 180))}
-  ${avanzado ? parte('ii', 'muy a la izquierda', sec(83, 102, 180, 26), fl(90, 180, 6) + fl(97, 180, 6)) + parte('dd', 'muy a la derecha', sec(83, 102, 0, 26), fl(90, 0, 6) + fl(97, 0, 6)) : ''}
-  <g role="button" tabindex="0" data-k="s-c" data-sal="c" aria-pressed="${ent.sal === 'c'}" aria-label="Salida al ${c.toLowerCase()}"><circle cx="${cx}" cy="${cy}" r="29"/><text x="${cx}" y="${cy + 1}">${c}</text></g></svg>`;
-}
 function pintaCaptura(entra) {
   const cj = $('#cap'), cu = cj.querySelector('.cu'), y = cu && !entra ? cu.scrollTop : 0, foco = cj.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-  const { k, j, g, pu } = ent, h = hoyoDe(k), t = total(j), corrige = k < MIO.anot, esc1 = (n, c) => ent.n[n] || 0;
-  const toca = (id, ico, et) => `<button class="toca${ent.n[id] ? ' si' : ''}" data-k="t-${id}" data-toca="${id}" aria-label="${et.replace('<br>', ' ')}: ${esc1(id)}"><span>${ICO[ico]}</span>${et}${ent.n[id] ? `<em>${ent.n[id]}</em>` : ''}</button>`;
+  const { k, j, g } = ent, h = hoyoDe(k), t = total(j), corrige = k < MIO.anot, quien = anotados();
   const vals = (o) => corrige ? o.sc[k] : borr.val[o.i] ? borr.val[o.i].g : null;
   cj.setAttribute('aria-label', `Anotar golpes de ${j.nom}, hoyo ${h.n}`);
   cj.innerHTML = `<button class="jala" data-c="cerrar" data-k="cerrar" aria-label="Cerrar"><i></i><span>Hoyo ${h.n} · par ${h.par} · ${h.yd} yd</span></button>
   <div class="cj">${inicial(j)}<div><b>${esc(j.nom)}<small>[${j.hcp}]</small></b><p><strong>${marcaDe(t, j.cat)}</strong>${t.golpes} golpes</p></div><button class="entra" data-c="entra" data-k="entra">${corrige ? 'Guardar' : 'Anotar'}</button></div>
   <div class="cu">
-    <div class="f1"><div><h4>Golpes</h4><div class="col"><button data-c="g+" data-k="g+" aria-label="Un golpe más" ${g >= 15 ? 'disabled' : ''}>${ICO.mas}</button><output aria-live="polite">${g}<small class="${g < h.par ? 'baja' : ''}">${nombreDe(g, h).replace('Hoyo en uno', '¡En uno!').replace('Doble bogey', 'Doble')}</small></output><button data-c="g-" data-k="g-" aria-label="Un golpe menos" ${g <= 1 ? 'disabled' : ''}>${ICO.menos}</button></div></div>
-    <div><h4>Putts</h4><div class="col"><button data-c="p+" data-k="p+" aria-label="Un putt más" ${pu >= g - 1 ? 'disabled' : ''}>${ICO.mas}</button><output>${pu}</output><button data-c="p-" data-k="p-" aria-label="Un putt menos" ${pu <= 0 ? 'disabled' : ''}>${ICO.menos}</button></div></div>
-    <div class="disco"><h4>Salida${SALIDA[ent.sal] ? ' ' + SALIDA[ent.sal] : ''}</h4>${dial()}<button class="falla" data-c="falla" data-k="falla" aria-pressed="${ent.sal === 'x'}">× Mal golpe</button></div></div>
-    ${avanzado ? `<hr><div class="f2"><div><h4>Distancia del 1er putt</h4><div class="ren"><button data-c="d-" data-k="d-" aria-label="Menos distancia" ${ent.dist ? '' : 'disabled'}>${ICO.menos}</button><output>${ent.dist ? ent.dist + ' pies' : '--'}</output><button data-c="d+" data-k="d+" aria-label="Más distancia">${ICO.mas}</button></div></div><div><h4>Palo de salida</h4><div class="ren"><button data-c="b-" data-k="b-" aria-label="Palo anterior">${ICO.arriba}</button><output>${ent.palo == null ? '--' : PALOS[ent.palo]}</output><button data-c="b+" data-k="b+" aria-label="Palo siguiente">${ICO.abajo}</button></div></div></div>` : ''}
-    <hr><div class="f3"><div><h4>Bunkers</h4><div class="gr">${toca('bf', 'bf', 'En<br>fairway')}${toca('bg', 'bg', 'Junto al<br>green')}</div></div><div><h4>Castigos</h4><div class="gr">${toca('agua', 'agua', 'Agua')}${avanzado ? toca('drop', 'drop', 'Drop') : ''}${toca('ob', 'ob', 'Fuera de<br>límites')}</div></div></div>
-    <div class="modo"><button data-c="basico" data-k="basico" aria-pressed="${!avanzado}">Básico</button><button data-c="avanzado" data-k="avanzado" aria-pressed="${avanzado}">Avanzado</button></div>
+    <div class="uno"><h4>Golpes en el hoyo ${h.n}</h4><div class="golpes"><button data-c="g-" data-k="g-" aria-label="Un golpe menos" ${g <= 1 ? 'disabled' : ''}>${ICO.menos}</button><output aria-live="polite">${g}<small class="${g < h.par ? 'baja' : ''}">${nombreDe(g, h).replace('Hoyo en uno', '¡En uno!').replace('Doble bogey', 'Doble')}</small></output><button data-c="g+" data-k="g+" aria-label="Un golpe más" ${g >= 15 ? 'disabled' : ''}>${ICO.mas}</button></div>
+    <p>Empieza en el par del hoyo. Súbelo o bájalo hasta los golpes que hizo.</p></div>
   </div>
-  <div class="tir">${MIO.jug.map((o) => { const v = vals(o); return `<button data-ir="${o.i}" data-k="ir-${o.i}" aria-current="${o === j}" class="${v ? 'ya' : ''}"><span>${esc(pila(o))}</span><i>${v || ''}</i></button>`; }).join('')}</div>`;
+  <div class="tir" style="--n:${quien.length}" ${quien.length < 2 ? 'hidden' : ''}>${quien.map((o) => { const v = vals(o); return `<button data-ir="${o.i}" data-k="ir-${o.i}" aria-current="${o === j}" class="${v ? 'ya' : ''}"><span>${esc(pila(o))}</span><i>${v || ''}</i></button>`; }).join('')}</div>`;
   cj.classList.remove('entra-j'); if (entra) { void cj.offsetWidth; cj.classList.add('entra-j'); }
   cj.querySelector('.cu').scrollTop = y; const f = foco && cj.querySelector(`[data-k="${foco}"]`); if (f) f.focus({ preventScroll: true }); else if (foco) cj.focus({ preventScroll: true });
 }
 function capturar(k, j, entra) {
   if (!borr || borr.k !== k) if (k === MIO.anot) borr = { k, val: {} };
-  const ya = k < MIO.anot ? { ...j.det[k], g: j.sc[k] } : borr.val[j.i], h = hoyoDe(k);
-  ent = { k, j, g: h.par, pu: 2, sal: 'c', dist: 0, palo: null, ...ya, n: { ...(ya && ya.n) } };
+  const ya = k < MIO.anot ? { g: j.sc[k] } : borr.val[j.i], h = hoyoDe(k);
+  ent = { k, j, g: h.par, ...ya };
   pintaCaptura(entra); const c = $('#captura'); if (!c.classList.contains('ver')) { c.classList.add('ver'); c.setAttribute('aria-hidden', 'false'); $('#cap').focus({ preventScroll: true }); }
 }
 function cierraCaptura() { if (!ent) return; ent = null; $('#captura').classList.remove('ver'); $('#captura').setAttribute('aria-hidden', 'true'); if (ui.tab === 'anotar') pinta(true); }
 function registra() {
-  const { k, j, g, pu, sal, n, dist, palo } = ent, dato = { g, pu, sal, n, dist, palo };
+  const { k, j, g } = ent, dato = { g };
   if (k < MIO.anot) { const antes = lugares(); asienta(k, { [j.i]: dato }); listo(k, true, antes); return; }
-  borr.val[j.i] = dato; const i = MIO.jug.indexOf(j), sig = [1, 2, 3].map((x) => MIO.jug[(i + x) % 4]).find((o) => !borr.val[o.i]);
+  borr.val[j.i] = dato; const q = anotados(), i = q.indexOf(j), sig = [...q.slice(i + 1), ...q.slice(0, i)].find((o) => !borr.val[o.i]);
   if (sig) { capturar(k, sig, true); return; }
   const antes = lugares(); asienta(k, borr.val); borr = null; listo(k, false, antes);
 }
@@ -1854,7 +1820,7 @@ function listo(k, corrige, antes) {
 // deja un hoyo en la tarjeta; sin val lo anotó otro del grupo con lo que de verdad hicieron
 function asienta(k, val) {
   const h = hoyoDe(k), nuevo = k === MIO.anot;
-  for (const j of MIO.jug) { const v = val && val[j.i]; if (val && !v) continue; const antes = j.sc[k]; if (v) { j.sc[k] = v.g; j.det[k] = v; } const d = j.sc[k] - h.par; if (d < 0 && (nuevo || antes !== j.sc[k]) && !(prisa && prisa.fin)) avisar(`<em>${nombreDe(j.sc[k], h)}</em> de ${esc(j.nom)} en el hoyo ${h.n}`); }
+  for (const j of MIO.jug) { const v = val && val[j.i]; if (val && !v) continue; const antes = j.sc[k]; if (v) j.sc[k] = v.g; const d = j.sc[k] - h.par; if (d < 0 && (nuevo || antes !== j.sc[k]) && !(prisa && prisa.fin)) avisar(`<em>${nombreDe(j.sc[k], h)}</em> de ${esc(j.nom)} en el hoyo ${h.n}`); }
   if (nuevo) MIO.anot++; sucio = true;
 }
 function tarjetaGrupo(desde) {
@@ -1875,32 +1841,30 @@ function tablaMovida() {
 function vGuardado() {
   const ok = ui.ok, x = tabla(MIO.cat).find((y) => y.j === YO), a = ok.antes.get(YO.i), n = hoyoDe(ok.k).n;
   return `<div class="hecho" role="status">${PALOMA}<div><b>Hoyo ${n} ${ok.corrige ? 'corregido' : 'guardado'}</b><span>Ya lo ve todo el torneo. ${a.pos === x.pos ? `Sigues en el lugar ${lugarDe(x)}.` : `${a.pos > x.pos ? 'Subiste' : 'Bajaste'} del lugar ${a.pos} al ${x.pos}.`}</span></div></div>
-  <h3>Así va la categoría ${MIO.cat.n}</h3>${tablaMovida()}
+  <h3>Así va la categoría ${MIO.cat.n}</h3>${tablaMovida()}${PRELIM}
   ${bloqueTarjeta()}${bloqueDemo()}
   <div class="fijo">${MIO.anot >= 18 ? '<button class="btn" data-act="firmar">Revisar y firmar mi tarjeta</button>' : `<button class="btn" data-act="anotar">Anotar el hoyo ${hoyoDe(MIO.anot).n}</button>`}</div>`;
 }
 function vRonda() {
   if (prisa && prisa.fin) return `<div><h2>Adelantando la demostración…</h2><p class="nota">Tu grupo va en el hoyo ${estado(MIO).hoyo.n}. ${esc(COMPA.nom)} anota por el grupo.</p></div>${bloqueTarjeta()}`;
   if (MIO.anot >= 18 && ui.hk == null) return `<div><h2>Los 18 hoyos están anotados</h2><p class="nota">Falta que revises tu tarjeta y la firmes para entregarla al comité.</p></div>${bloqueTarjeta()}<div class="fijo"><button class="btn" data-act="firmar">Revisar y firmar mi tarjeta</button></div>`;
-  const tope = Math.min(MIO.anot, 17), k = ui.hk ?? tope, h = hoyoDe(k), ya = k < MIO.anot;
+  if (!MIO.quien) return `<div><h2>¿A quién vas a anotar?</h2><p class="nota">En tu grupo cada jugador tiene un marcador: tú marcas a ${esc(COMPA.nom)} y él te marca a ti.</p></div>
+  <div class="opciones">${[['yo', 'Solo a mí', 'Anotas tus golpes.'], ['par', `A mí y a ${esc(COMPA.nom)}`, 'Tus golpes y los de quien marcas.'], ['todos', 'A los cuatro del grupo', 'Llevas la tarjeta de todo el grupo.']].map(([q, t, d]) => `<button data-act="quien" data-q="${q}"><b>${t}</b><span>${d}</span>${ICO.der}</button>`).join('')}</div>
+  <p class="nota">Lo que no se anote en el teléfono lo captura el comité de la tarjeta de papel.</p>`;
+  const tope = Math.min(MIO.anot, 17), k = ui.hk ?? tope, h = hoyoDe(k), ya = k < MIO.anot, quien = anotados();
   return `<div class="hcab"><button data-ver="${k - 1}" ${k ? '' : 'disabled'} aria-label="Hoyo anterior">${ICO.izq}</button><div><h2>${ICO.bandera}${h.n}</h2><p>Par ${h.par} · ${h.yd} yd · ventaja ${h.ventaja}</p></div><button data-ver="${k + 1}" ${k < tope ? '' : 'disabled'} aria-label="Hoyo siguiente">${ICO.der}</button></div>
-  <p class="nota">${ya ? 'Este hoyo ya está guardado. Toca los golpes de un jugador para corregirlos.' : 'Tú llevas la tarjeta de tu grupo: anota los golpes de los cuatro.'}</p>
-  <div class="quien">${MIO.jug.map((j) => { const t = total(j), v = ya ? { ...j.det[k], g: j.sc[k] } : borr && borr.k === k && borr.val[j.i]; return `<div class="jg">${inicial(j)}<div><b>${esc(j.nom)}<small>[${j.hcp}]</small></b><p><strong>${marcaDe(t, j.cat)}</strong>${t.golpes} golpes</p></div><button data-cap="${k}" data-de="${j.i}" class="${v ? 'ya' : ''}" aria-label="${v ? `${v.g} golpes, cambiar` : 'Anotar golpes'}: ${esc(j.nom)}">${v ? `${v.g}<small>${v.pu} putt${v.pu === 1 ? '' : 's'}</small>` : 'Anotar golpes'}</button></div>`; }).join('')}</div>
+  <div class="quien-es"><p class="nota">${ya ? 'Este hoyo ya está guardado. Toca los golpes que anotaste para corregirlos.' : `Anotas ${QUIEN[MIO.quien]}.`}</p><button class="pill" data-act="cambiar-quien">Cambiar</button></div>
+  <div class="quien">${MIO.jug.map((j) => { const t = total(j), v = ya ? { g: j.sc[k] } : borr && borr.k === k && borr.val[j.i]; return `<div class="jg">${inicial(j)}<div><b>${esc(j.nom)}<small>[${j.hcp}]</small></b><p><strong>${marcaDe(t, j.cat)}</strong>${t.golpes} golpes</p></div>${!quien.includes(j) ? ya ? `<span class="val">${j.sc[k]}</span>` : '<span class="otro">Lo anota otro del grupo</span>' : `<button data-cap="${k}" data-de="${j.i}" class="${v ? 'ya' : ''}" aria-label="${v ? `${v.g} golpes, cambiar` : 'Anotar golpes'}: ${esc(j.nom)}">${v ? v.g : 'Anotar golpes'}</button>`}</div>`; }).join('')}</div>
   ${ya ? '' : bloqueDemo()}${bloqueTarjeta()}`;
 }
 function vEntregada() {
   const x = tabla(MIO.cat).find((y) => y.j === YO), otros = JUG.filter((j) => j.cat === MIO.cat && jugados(j) < 18).length, m = firma.marcador;
-  return `<div><h2>${m ? 'Tarjeta entregada' : 'Falta la firma de tu marcador'}</h2><p class="nota">${m ? 'Tu resultado quedó oficial. Desde ahora solo el comité lo puede cambiar.' : `${esc(COMPA.nom)} la recibió en su teléfono y la está revisando.`}</p></div>
+  return `<div><h2>${m ? 'Tarjeta entregada' : 'Falta la firma de tu marcador'}</h2><p class="nota">${m ? 'Ya la tiene el comité. Tu resultado queda sujeto a su revisión final.' : `${esc(COMPA.nom)} la recibió en su teléfono y la está revisando.`}</p></div>
   <div class="tarjeta"><div class="firmas"><div><img src="${firma.img}" alt="Tu firma"><small>${esc(YO.nom)}<br>Jugador</small></div><div>${m ? `<i>${esc(COMPA.nom)}</i>` : '<i class="esp">Revisando…</i>'}<small>${esc(COMPA.nom)}<br>Tu marcador</small></div></div>
   <div class="etapas"><div class="ok"><i></i>Firmaste tu tarjeta</div><div class="${m ? 'ok' : ''}"><i></i>${m ? 'Firmó' : 'Falta que firme'} ${esc(COMPA.nom)}</div><div class="${m ? 'ok' : ''}"><i></i>Entregada al comité del torneo</div></div></div>
   <div class="tarjeta"><div class="datos"><div><b>${lugarDe(x)}</b><span>${otros ? 'Lugar ahora' : 'Lugar final'}</span></div><div><b>${MIO.cat.stb ? x.pts : alPar(x.dif)}</b><span>${MIO.cat.stb ? 'Puntos' : 'Al par'}</span></div><div><b>${x.golpes}</b><span>Golpes</span></div><div><b>18</b><span>Hoyos</span></div></div>${otros ? `<p class="nota">En la categoría ${MIO.cat.n} ${otros === 1 ? 'falta 1 jugador' : `faltan ${otros} jugadores`} por terminar.</p>` : ''}
-  <button class="btn" data-act="ver-marcador">Ver cómo va la categoría ${MIO.cat.n}</button><button class="btn sec" data-act="reiniciar">Empezar la demostración otra vez</button></div>
-  ${estadisticas(YO)}${bloqueTarjeta()}`;
-}
-function estadisticas(j) {
-  const n = MIO.anot; let fw = 0, de = 0, gr = 0, pu = 0, cs = 0;
-  for (let k = 0; k < n; k++) { const p = hoyoDe(k).par, d = j.det[k], g = j.sc[k]; if (p > 3) { de++; if (d.sal === 'c') fw++; } if (g - d.pu <= p - 2) gr++; pu += d.pu; cs += (d.n.agua || 0) + (d.n.ob || 0) + (d.n.drop || 0); }
-  return `<h3>${j === YO ? 'Tus estadísticas de hoy' : 'Estadísticas de hoy'}</h3><div class="tarjeta"><div class="datos"><div><b>${fw}/${de}</b><span>Fairways</span></div><div><b>${gr}/${n}</b><span>Greens</span></div><div><b>${pu}</b><span>Putts</span></div><div><b>${cs}</b><span>Castigos</span></div></div></div>`;
+  <button class="btn" data-act="ver-marcador">Ver cómo va la categoría ${MIO.cat.n}</button><a class="btn sec" href="comite/index.html" target="_blank" rel="noopener">Ver cómo la recibe el comité</a><button class="btn sec" data-act="reiniciar">Empezar la demostración otra vez</button></div>
+  ${bloqueTarjeta()}`;
 }
 function vFirma() {
   const t = total(YO), mitad = (a) => { let s = 0; for (let k = a; k < a + 9; k++) s += YO.sc[k]; return s; };
@@ -1917,7 +1881,7 @@ function abrirAnotar(directo) {
   abrir({ tab: 'anotar' }); const corre = prisa && prisa.fin; if (esMovil() && !corre) ponHoja('max');
   if (corre || firma || MIO.anot >= 18) return;
   const k = MIO.anot; vistaHoyo(hoyoDe(k));
-  if (directo) capturar(k, MIO.jug.find((j) => !(borr && borr.k === k && borr.val[j.i])));
+  if (directo && MIO.quien) capturar(k, anotados().find((j) => !(borr && borr.k === k && borr.val[j.i])));
 }
 function abrirFirma() { abrir({ tab: 'anotar', firmar: true }); if (esMovil()) ponHoja('max'); }
 // mi grupo terminó un hoyo: queda pendiente; si se juntan dos y nadie está anotando, lo anota un compañero
@@ -1934,7 +1898,7 @@ function adelanta(k, fin) {
   if (fin) { ui.ok = null; borr = null; if (esMovil()) ponHoja('medio'); vistaCampo(); pinta(false); }
 }
 function reinicia() {
-  T = 0; prisa = null; firma = null; borr = null; finDesde = 0; MIO.anot = ANOT0; for (const j of MIO.jug) { j.sc = j.sc0.slice(); j.det = j.det0.slice(); }
+  T = 0; prisa = null; firma = null; borr = null; finDesde = 0; MIO.anot = ANOT0; MIO.quien = null; for (const j of MIO.jug) j.sc = j.sc0.slice();
   GRUPOS.forEach((g, i) => { hechosPrev[i] = estado(g).hechos; }); sucio = true;
 }
 function preparaPad() {
@@ -1950,6 +1914,8 @@ function preparaPad() {
 }
 function entrega() {
   const esta = firma = { img: $('#pad').toDataURL(), marcador: false }; ui.firmar = false; pinta(false);
+  // el prototipo del comité (comite/) lee la tarjeta entregada para mostrar los mismos golpes
+  try { localStorage.setItem('atlas-tarjeta', JSON.stringify({ t: Date.now(), quien: MIO.quien, jug: MIO.jug.map((j) => { const h = []; j.sc.forEach((v, k) => { h[(MIO.ini + k) % 18] = v; }); return { i: j.i, h }; }) })); } catch (e) { /* sin almacenamiento: el prototipo usa sus datos de ejemplo */ }
   setTimeout(() => { if (firma !== esta) return; firma.marcador = true; avisar(`Tarjeta de ${esc(YO.nom)} firmada y entregada`); if (ui.tab === 'anotar') pinta(true); }, 3200);
 }
 // botón sobre el mapa y globo en la pestaña, mientras haya algo pendiente
@@ -1964,25 +1930,18 @@ function pendientes() {
   const sube = (o, d, a, b) => { ent[o] = Math.max(a, Math.min(b, ent[o] + d)); };
   const haz = (el) => {
     const d = el.dataset, c = d.c;
-    if (d.sal) ent.sal = d.sal;
-    else if (d.toca) ent.n[d.toca] = ((ent.n[d.toca] || 0) + 1) % 4;
-    else if (d.ir) { capturar(ent.k, JUG[+d.ir], true); return; }
+    if (d.ir) { capturar(ent.k, JUG[+d.ir], true); return; }
     else if (c === 'cerrar') { cierraCaptura(); return; }
     else if (c === 'entra') { registra(); return; }
-    else if (c === 'g+' || c === 'g-') { sube('g', c === 'g+' ? 1 : -1, 1, 15); ent.pu = Math.min(ent.pu, ent.g - 1); }
-    else if (c === 'p+' || c === 'p-') sube('pu', c === 'p+' ? 1 : -1, 0, ent.g - 1);
-    else if (c === 'falla') ent.sal = ent.sal === 'x' ? 'c' : 'x';
-    else if (c === 'd+' || c === 'd-') { ent.dist = ent.dist || 0; sube('dist', c === 'd+' ? 3 : -3, 0, 90); }
-    else if (c === 'b+' || c === 'b-') ent.palo = ent.palo == null ? 0 : (ent.palo + (c === 'b+' ? 1 : -1) + PALOS.length) % PALOS.length;
-    else if (c === 'basico' || c === 'avanzado') { avanzado = c === 'avanzado'; if (!avanzado && ent.sal.length > 1) ent.sal = ent.sal[0]; }
+    else if (c === 'g+' || c === 'g-') sube('g', c === 'g+' ? 1 : -1, 1, 15);
     pintaCaptura();
   };
-  cp.addEventListener('click', (ev) => { if (!ent) return; if (ev.target === cp) { cierraCaptura(); return; } const el = ev.target.closest('button,g[role]'); if (el && !el.disabled) haz(el); });
+  cp.addEventListener('click', (ev) => { if (!ent) return; if (ev.target === cp) { cierraCaptura(); return; } const el = ev.target.closest('button'); if (el && !el.disabled) haz(el); });
   cp.addEventListener('keydown', (ev) => {
     if (!ent) return;
     if (ev.key === 'Escape') cierraCaptura();
-    else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('g[role]')) { ev.preventDefault(); haz(ev.target); }
-    else if (ev.key === 'Tab') { const f = [...cj.querySelectorAll('button:not(:disabled),g[role]')], i = f.indexOf(document.activeElement); if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } }
+    else if (/^[1-9]$/.test(ev.key) && !ev.metaKey && !ev.ctrlKey) { ent.g = +ev.key; pintaCaptura(); }
+    else if (ev.key === 'Tab') { const f = [...cj.querySelectorAll('button:not(:disabled)')], i = f.indexOf(document.activeElement); if (ev.shiftKey ? i <= 0 : i === f.length - 1) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } }
   });
   // la hoja también se cierra jalándola hacia abajo
   cp.addEventListener('pointerdown', (ev) => { if (ev.target.closest('.jala')) { jala = ev.clientY; cj.style.transition = 'none'; } });
@@ -2044,6 +2003,8 @@ vista.addEventListener('click', (ev) => {
   if (d.cap) capturar(+d.cap, JUG[+d.de]);
   else if (d.ver) { ui.ok = null; ui.hk = +d.ver === MIO.anot ? null : +d.ver; pinta(false); vistaHoyo(hoyoDe(+d.ver)); }
   else if (d.act === 'anotar') abrirAnotar(true);
+  else if (d.act === 'quien') { MIO.quien = d.q; borr = null; abrirAnotar(porAnotar() > 0); }
+  else if (d.act === 'cambiar-quien') { MIO.quien = null; borr = null; ui.hk = null; pinta(true); }
   else if (d.act === 'ronda') abrir({ tab: 'anotar' });
   else if (d.act === 'al-final') adelanta(17, true);
   else if (d.act === 'firmar') abrirFirma();
@@ -2163,7 +2124,7 @@ scene.traverse((o) => { if (o.isMesh && o.renderOrder >= 30) o.material.transpar
 pinta(false);
 $('#carga').remove();
 requestAnimationFrame(cuadro);
-window.__demo = { cam, ctl, ui, abrir, vistaCampo, vistaHoyo, HOYOS, get carro() { return carro; }, CARROS, bunker: C.bunker[3].slice(0, 2), avanzar: (s) => { T += s; }, MIO, total, get estado() { return { T, prisa, firma: !!firma, anot: MIO.anot, hechos: estado(MIO).hechos, ent: ent && { k: ent.k, j: ent.j.nom, g: ent.g, pu: ent.pu, sal: ent.sal }, ui: { ...ui, ok: !!ui.ok } }; }, grupo: (modo) => { for (const g of GRUPOS) { const l = lugar(g, -1); if (modo ? l.u > .2 && l.u < .8 : l.u === 0 || l.u === 1) return l; } return lugar(GRUPOS[0], -1); }, agua: C.agua[0].slice(0, 2), info: () => ({ ...real.cuenta, triangulos: renderer.info.render.triangles, llamadas: renderer.info.render.calls }) };
+window.__demo = { cam, ctl, ui, abrir, vistaCampo, vistaHoyo, HOYOS, JUG, GRUPOS, CATS, get carro() { return carro; }, CARROS, bunker: C.bunker[3].slice(0, 2), avanzar: (s) => { T += s; }, MIO, total, get estado() { return { T, prisa, firma: !!firma, anot: MIO.anot, hechos: estado(MIO).hechos, ent: ent && { k: ent.k, j: ent.j.nom, g: ent.g, pu: ent.pu, sal: ent.sal }, ui: { ...ui, ok: !!ui.ok } }; }, grupo: (modo) => { for (const g of GRUPOS) { const l = lugar(g, -1); if (modo ? l.u > .2 && l.u < .8 : l.u === 0 || l.u === 1) return l; } return lugar(GRUPOS[0], -1); }, agua: C.agua[0].slice(0, 2), info: () => ({ ...real.cuenta, triangulos: renderer.info.render.triangles, llamadas: renderer.info.render.calls }) };
 </script>
 </body>
 </html>
