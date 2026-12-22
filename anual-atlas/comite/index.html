@@ -288,7 +288,7 @@ table.res{width:100%;border-collapse:separate;border-spacing:0}
       <rect class="st12" x="253.25" y="345.83" width="10.34" height="12.35"/>
     </g>
   </g>
-</svg></span><span class="div"></span><span class="torneo"><b>Torneo Anual de Golf</b><small>Club de Golf Atlas · Comité del torneo · demostración</small></span><span class="esp"></span>
+</svg></span><span class="div"></span><span class="torneo"><b>Torneo Anual de Golf</b><small>Club de Golf Atlas · Día 2 de 2 · Comité del torneo · demostración</small></span><span class="esp"></span>
     <span class="sinc" title="Lo que los jugadores anotan en la app llega aquí al momento"><i></i>Sincronizado con la app</span><a class="mapa" id="mapa" href="../index.html" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Ver mapa en vivo</span></a></div>
   <nav id="tabs" aria-label="Secciones"></nav>
 </div></header>
@@ -341,6 +341,9 @@ const CAT = Object.fromEntries(DATOS.cats.map((c) => [c.id, c]));
 const J = DATOS.jug.map((j) => ({ ...j, cat: CAT[j.cat] }));
 const G = DATOS.grupos.map((g) => ({ ...g, cat: CAT[g.cat], jug: g.jug.map((i) => J[i]) }));
 for (const g of G) for (const j of g.jug) j.gr = g;
+// El torneo es de dos días: el día 1 ya se jugó y su resultado quedó fijo; el día 2 es el que se juega y se captura hoy.
+const ptsHoyo = (j, h, v) => { const H = HOY[h], extra = j.cat.neto ? Math.floor(j.hcp / 18) + (H.ventaja <= j.hcp % 18 ? 1 : 0) : 0; return Math.max(0, 2 - (v - H.par - extra)); };
+{ const r = azar(7); for (const j of J) { const s2 = j.h.reduce((a, b) => a + b, 0); let p2 = 0; for (let h = 0; h < 18; h++) p2 += ptsHoyo(j, h, j.h[h]); j.d1 = Math.max(64, s2 + Math.round((r() - .5) * 10)); j.d1p = Math.max(12, p2 + Math.round((r() - .5) * 8)); } }
 const TONOS = [['#fce7f3', '#9d174d'], ['#ede9fe', '#5b21b6'], ['#e0f2fe', '#075985'], ['#ccfbf1', '#115e59'], ['#fef3c7', '#92400e'], ['#dcfce7', '#166534'], ['#ffe4e6', '#9f1239']];
 const inic = (n) => n.replace(/[“”"]/g, '').split(' ').filter((p) => p && p[0] === p[0].toUpperCase()).slice(0, 2).map((p) => p[0]).join('');
 const avatar = (j) => { const [b, c] = TONOS[j.i % TONOS.length]; return `<span class="av" style="background:${b};color:${c}" aria-hidden="true">${esc(inic(j.nom))}</span>`; };
@@ -400,10 +403,10 @@ function estadoJ(j) {
 const estadoG = (g) => gFalta(g) ? ['amb', 'Por capturar'] : g.jug.some((j) => revDe(j).length) ? ['rosa', 'Por revisar'] : ['ok', 'Listo'];
 
 // ---------- puntuación ----------
-function puntos(j, h) { const H = HOY[h], extra = j.cat.neto ? Math.floor(j.hcp / 18) + (H.ventaja <= j.hcp % 18 ? 1 : 0) : 0; return Math.max(0, 2 - (valor(j, h) - H.par - extra)); }
+const puntos = (j, h) => ptsHoyo(j, h, valor(j, h));
 const alPar = (d) => d === 0 ? 'Par' : d > 0 ? '+' + d : '−' + (-d);
 function clasif(cat) {
-  const f = J.filter((j) => j.cat === cat).map((j) => { const c = completa(j), tot = c ? suma(j, 0, 18) : null; let pts = 0; if (c) for (let h = 0; h < 18; h++) pts += puntos(j, h); return { j, c, tot, ida: suma(j, 0, 9), vue: suma(j, 9, 18), dif: c ? tot - PAR_I - PAR_V : null, pts }; });
+  const f = J.filter((j) => j.cat === cat).map((j) => { const c = completa(j), d2 = c ? suma(j, 0, 18) : null; let p2 = 0; if (c) for (let h = 0; h < 18; h++) p2 += puntos(j, h); const tot = c ? j.d1 + d2 : null; return { j, c, d2, p2: c ? p2 : null, tot, dif: c ? tot - 2 * (PAR_I + PAR_V) : null, pts: c ? j.d1p + p2 : null }; });
   const ok = f.filter((x) => x.c).sort((a, b) => cat.stb ? b.pts - a.pts || a.j.i - b.j.i : a.tot - b.tot || a.j.i - b.j.i);
   const v = (x) => cat.stb ? x.pts : x.tot;
   ok.forEach((x, i) => { x.pos = i && v(ok[i - 1]) === v(x) ? ok[i - 1].pos : i + 1; }); ok.forEach((x) => { x.emp = ok.filter((y) => y.pos === x.pos).length > 1; });
@@ -425,7 +428,7 @@ function pestanas() {
 function pinta() {
   pestanas(); const c = cuenta(), m = $('#main');
   if (ui.cap) { m.innerHTML = vCaptura(); return; }
-  m.innerHTML = `<section class="tarjeta avance"><div class="tx"><h1>${c.listas} de ${J.length} tarjetas listas<small>${c.cel} firmadas en el celular · ${c.cap} capturadas de papel · ${c.falta} por capturar</small></h1>
+  m.innerHTML = `<section class="tarjeta avance"><div class="tx"><h1>Día 2: ${c.listas} de ${J.length} tarjetas listas<small>${c.cel} firmadas en el celular · ${c.cap} capturadas de papel · ${c.falta} por capturar</small></h1>
     <div class="barra-av" role="img" aria-label="${c.listas} de ${J.length} tarjetas listas"><i class="cel" style="width:${c.cel / J.length * 100}%"></i><i style="width:${c.cap / J.length * 100}%"></i></div></div>
     <div class="acciones"><div class="desp"><button class="btn" data-act="historial" aria-expanded="${ui.menu === 'hist'}">${ic('history')}Historial</button>${ui.menu === 'hist' ? `<div class="menu hist">${HIST.slice().reverse().map((x) => `<p>${esc(x.t)}<small>${hace(x.h)}</small></p>`).join('')}</div>` : ''}</div>
     <button class="btn" data-act="excel">${ic('download')}Descargar Excel</button>${G.some(gFalta) ? `<button class="btn pri" data-act="capturar">${ic('clip')}Capturar tarjetas</button>` : ''}</div></section>
@@ -460,23 +463,23 @@ function siguiente(g) { for (let d = 1; d <= G.length; d++) { const o = G[(g.n -
 function vCaptura() {
   const { g } = ui.cap, ant = G[(g.n + G.length - 2) % G.length], sig = siguiente(g), [tono, txt] = estadoG(g);
   const celda = (j, h) => { const v = capVal(j, h); return `<td><input class="${clase(j, h)}" data-j="${j.i}" data-h="${h}" value="${v ?? ''}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${esc(j.nom)}, hoyo ${h + 1}"${clase(j, h) === 'd' ? ` title="En vivo se anotó ${j.t.vivo[h]}"` : ''}></td>`; };
-  const fila = (j) => { const [t, i, e] = estadoJ(j); const r = []; for (let h = 0; h < 9; h++) r.push(celda(j, h)); r.push(`<td class="s" data-s="${j.i}-i">${sumaCap(j, 0, 9)}</td>`); for (let h = 9; h < 18; h++) r.push(celda(j, h));
-    r.push(`<td class="s" data-s="${j.i}-v">${sumaCap(j, 9, 18)}</td><td class="s tot" data-s="${j.i}-t">${sumaCap(j, 0, 18)}</td>`);
+  const fila = (j) => { const [t, i, e] = estadoJ(j); const r = []; for (let h = 0; h < 18; h++) r.push(celda(j, h));
+    r.push(`<td class="s tot" data-s="${j.i}-t">${sumaCap(j, 0, 18)}</td>`);
     r.push(`<td>${j.t.cel ? '<span class="chip ok">En el celular</span>' : `<button class="chk" data-firma="${j.i}" aria-pressed="${ui.cap.firmas[j.i]}"><i>${ic('check', 13, 3)}</i>Firmada</button>`}</td>`);
     return `<tr><th class="nom" scope="row"><b>${esc(j.nom)}</b><span class="est ${t}">${ic(i, 13)}${e}</span></th>${r.join('')}</tr>`; };
   const hs = (a, b) => HOY.slice(a, b).map((h) => `<th>${h.n}</th>`).join(''), ps = (a, b) => PAR.slice(a, b).map((p) => `<th>${p}</th>`).join('');
-  return `<div class="cab-cap"><button class="btn" data-act="volver">${ic('back')}Tarjetas</button><div class="tx"><h2>Grupo ${g.n}<span class="chip ${tono}">${txt}</span></h2><small><i class="dot" style="background:${g.cat.c}"></i>Categoría ${esc(g.cat.n)} · salida en el hoyo ${HOY[g.ini].n} · ${g.jug.length} tarjetas</small></div>
+  return `<div class="cab-cap"><button class="btn" data-act="volver">${ic('back')}Tarjetas</button><div class="tx"><h2>Grupo ${g.n}<span class="chip ${tono}">${txt}</span></h2><small><i class="dot" style="background:${g.cat.c}"></i>Día 2 · Categoría ${esc(g.cat.n)} · salida en el hoyo ${HOY[g.ini].n} · ${g.jug.length} tarjetas</small></div>
     <button class="btn" data-act="ir" data-n="${ant.n}" aria-label="Grupo ${ant.n}">${ic('left')}Grupo ${ant.n}</button><button class="btn" data-act="ir" data-n="${G[g.n % G.length].n}">Grupo ${G[g.n % G.length].n}${ic('right')}</button></div>
   <div class="ley"><p>Escribe los golpes como vienen en la tarjeta de papel. Lo que se anotó en vivo ya aparece lleno.</p><span><i class="v"></i>Anotado en vivo</span><span><i class="d"></i>No coincide con lo anotado en vivo</span><span><i class="p"></i>Solo en papel</span></div>
-  <section class="tarjeta tabla-cap"><table class="tc"><colgroup><col class="nom">${'<col>'.repeat(9)}<col class="sum">${'<col>'.repeat(9)}<col class="sum"><col class="sum"><col class="fir"></colgroup>
-    <thead><tr><th class="nom">Hoyo</th>${hs(0, 9)}<th class="s">Ida</th>${hs(9, 18)}<th class="s">Vuelta</th><th class="s">Total</th><th>Firmas</th></tr>
-    <tr class="par"><th class="nom">Par</th>${ps(0, 9)}<th class="s">${PAR_I}</th>${ps(9, 18)}<th class="s">${PAR_V}</th><th class="s">${PAR_I + PAR_V}</th><th></th></tr></thead>
+  <section class="tarjeta tabla-cap"><table class="tc"><colgroup><col class="nom">${'<col>'.repeat(18)}<col class="sum"><col class="fir"></colgroup>
+    <thead><tr><th class="nom">Hoyo</th>${hs(0, 18)}<th class="s">Total</th><th>Firmas</th></tr>
+    <tr class="par"><th class="nom">Par</th>${ps(0, 18)}<th class="s">${PAR_I + PAR_V}</th><th></th></tr></thead>
     <tbody>${g.jug.map(fila).join('')}</tbody></table></section>
   <div class="pie-cap"><button class="btn pri" data-act="guardar-sig">${ic('check')}${sig && sig !== g ? `Guardar y seguir con el grupo ${sig.n}` : 'Guardar'}</button><button class="btn" data-act="guardar">Guardar y volver</button><span class="esp"></span>
     <button class="demo" data-act="ejemplo">${ic('wand', 14)}Demostración: llenar con la tarjeta de ejemplo</button></div>`;
 }
 function refrescaFila(j) {
-  for (const [k, a, b] of [['i', 0, 9], ['v', 9, 18], ['t', 0, 18]]) $(`[data-s="${j.i}-${k}"]`).textContent = sumaCap(j, a, b);
+  $(`[data-s="${j.i}-t"]`).textContent = sumaCap(j, 0, 18);
   for (let h = 0; h < 18; h++) { const x = $(`.tc input[data-j="${j.i}"][data-h="${h}"]`); x.className = clase(j, h); x.title = clase(j, h) === 'd' ? `En vivo se anotó ${j.t.vivo[h]}` : ''; }
 }
 function guardaCaptura() {
@@ -513,19 +516,19 @@ function resuelve(i, v) {
 function vResultados() {
   const c = cuenta(), cat = CAT[ui.cat], f = clasif(cat), n = (id) => J.filter((j) => j.cat.id === id).length;
   const falta = [c.falta ? `${c.falta} tarjeta${c.falta === 1 ? '' : 's'}` : '', c.rev ? `${c.rev} revisi${c.rev === 1 ? 'ón' : 'ones'}` : ''].filter(Boolean).join(' y ');
-  const aviso = ui.publicado ? `<div class="aviso ok">${ic('checkc', 18)}<div class="tx"><b>Resultados oficiales publicados</b> a las ${hora(ui.publicado)}. Ya los ven los jugadores en la app.</div></div>`
+  const aviso = ui.publicado ? `<div class="aviso ok">${ic('checkc', 18)}<div class="tx"><b>Resultados oficiales publicados</b> a las ${hora(ui.publicado).replace(/\.$/, '')}. Ya los ven los jugadores en la app.</div></div>`
     : `<div class="aviso amb">${ic('info', 18)}<div class="tx"><b>Resultados preliminares, sujetos a revisión final del comité.</b> ${falta ? `Para publicar los oficiales faltan ${falta}.` : 'Ya está todo: puedes publicar los resultados oficiales.'}</div>${falta && c.falta ? `<button class="demo" data-act="completar">${ic('wand', 14)}Demostración: capturar las que faltan</button>` : ''}</div>`;
   return `<div class="fila-h"><div class="desp"><button data-act="cat" aria-expanded="${ui.menu === 'cat'}" aria-haspopup="listbox"><i class="dot" style="background:${cat.c}"></i>Categoría ${esc(cat.n)}<small>${n(cat.id)} jugadores</small>${ic('down')}</button>
     ${ui.menu === 'cat' ? `<div class="menu" role="listbox">${DATOS.cats.map((k) => `<button role="option" aria-selected="${k.id === cat.id}" data-cat="${k.id}"><i class="dot" style="background:${k.c}"></i><span>Categoría ${esc(k.n)}</span><small>${n(k.id)}</small><span class="ck">${k.id === cat.id ? ic('check') : ''}</span></button>`).join('')}</div>` : ''}</div>
     <span style="flex:1"></span><button class="btn pri" data-act="publicar" ${falta || ui.publicado ? 'disabled' : ''}>${ic('send')}${ui.publicado ? 'Publicados' : 'Publicar resultados oficiales'}</button></div>
   ${aviso}
-  <section class="tarjeta" style="overflow:hidden"><table class="res"><thead><tr><th class="pos">Lugar</th><th>Jugador</th><th>Grupo</th><th class="num">Ida</th><th class="num">Vuelta</th><th class="num">Total</th><th class="num">${cat.stb ? 'Puntos' : 'Al par'}</th><th>Tarjeta</th></tr></thead>
-  <tbody>${f.map((x) => { const [t, , e] = estadoJ(x.j); return `<tr class="${x.c ? '' : 'inc'}"><td class="pos">${x.c ? (x.emp ? 'T' : '') + x.pos : '—'}</td><td><b>${esc(x.j.nom)}</b></td><td>${x.j.gr.n}</td><td class="num">${x.ida ?? '—'}</td><td class="num">${x.vue ?? '—'}</td><td class="num"><b>${x.tot ?? '—'}</b></td><td class="num"><b>${x.c ? cat.stb ? x.pts : alPar(x.dif) : '—'}</b></td>
+  <section class="tarjeta" style="overflow:hidden"><table class="res"><thead><tr><th class="pos">Lugar</th><th>Jugador</th><th>Grupo</th><th class="num">Día 1</th><th class="num">Día 2 · hoy</th><th class="num">${cat.stb ? 'Puntos' : 'Total'}</th>${cat.stb ? '' : '<th class="num">Al par</th>'}<th>Tarjeta</th></tr></thead>
+  <tbody>${f.map((x) => { const [t, , e] = estadoJ(x.j); return `<tr class="${x.c ? '' : 'inc'}"><td class="pos">${x.c ? (x.emp ? 'T' : '') + x.pos : '—'}</td><td><b>${esc(x.j.nom)}</b></td><td>${x.j.gr.n}</td><td class="num">${cat.stb ? x.j.d1p : x.j.d1}</td><td class="num">${(cat.stb ? x.p2 : x.d2) ?? '—'}</td><td class="num"><b>${(cat.stb ? x.pts : x.tot) ?? '—'}</b></td>${cat.stb ? '' : `<td class="num"><b>${x.c ? alPar(x.dif) : '—'}</b></td>`}
     <td>${lista(x.j) ? `<span class="chip ok">${ui.publicado ? 'Oficial' : x.j.t.cel ? 'En el celular' : 'Capturada'}</span>` : `<span class="chip ${t === 'amb' ? 'amb' : 'gris'}">${t === 'amb' ? e : x.c ? 'Falta capturar' : `Faltan ${18 - hechos(x.j)} hoyos`}</span>`}</td></tr>`; }).join('')}</tbody></table></section>`;
 }
 function excel() {
-  const fil = [['Categoría', 'Lugar', 'Jugador', 'Hándicap', 'Grupo', ...HOY.map((h) => 'Hoyo ' + h.n), 'Ida', 'Vuelta', 'Total', 'Al par', 'Puntos', 'Tarjeta']];
-  for (const cat of DATOS.cats) for (const x of clasif(CAT[cat.id])) fil.push([cat.n, x.c ? (x.emp ? 'T' : '') + x.pos : '', x.j.nom, x.j.hcp, x.j.gr.n, ...HOY.map((_, h) => valor(x.j, h) ?? ''), x.ida ?? '', x.vue ?? '', x.tot ?? '', x.c ? alPar(x.dif).replace('−', '-') : '', x.c && cat.stb ? x.pts : '', lista(x.j) ? (ui.publicado ? 'Oficial' : 'Lista') : estadoJ(x.j)[2]]);
+  const fil = [['Categoría', 'Lugar', 'Jugador', 'Hándicap', 'Grupo', 'Día 1', ...HOY.map((h) => 'Día 2 hoyo ' + h.n), 'Día 2', 'Total', 'Al par', 'Puntos', 'Tarjeta']];
+  for (const cat of DATOS.cats) for (const x of clasif(CAT[cat.id])) fil.push([cat.n, x.c ? (x.emp ? 'T' : '') + x.pos : '', x.j.nom, x.j.hcp, x.j.gr.n, x.j.d1, ...HOY.map((_, h) => valor(x.j, h) ?? ''), x.d2 ?? '', x.tot ?? '', x.c ? alPar(x.dif).replace('−', '-') : '', x.c && cat.stb ? x.pts : '', lista(x.j) ? (ui.publicado ? 'Oficial' : 'Lista') : estadoJ(x.j)[2]]);
   const csv = '\ufeff' + fil.map((r) => r.map((v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `Resultados - Torneo Anual de Golf${ui.publicado ? '' : ' (preliminares)'}.csv`; document.body.append(a); a.click(); a.remove();
   aviso(`Se descargó el Excel con las ${J.length} tarjetas, por categoría.`);
