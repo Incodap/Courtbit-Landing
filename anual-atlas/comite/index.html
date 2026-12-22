@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Tarjetas del torneo · CourtBit</title>
+<title>Comité · Torneo Anual de Golf</title>
 <style>
-/* Prototipo del lado del comité, dentro del menú y la barra reales del Dashboard (colores medidos de la pantalla Grupos y Resultados). */
-:root{--bg:#fcfcfc;--card:#fff;--line:#e5e5e5;--fg:#0a0a0a;--mut:#737373;--txt2:#3f3f46;--soft:#f7f7f3;--pri:#171717;
+/* Pantalla del comité del torneo: tarjetas y resultados. Interfaz propia (sin el menú del Dashboard de pádel), con los colores de la app del torneo. */
+:root{--verde:#062a1c;--lima:#b8f02b;--bg:#f6f7f3;--card:#fff;--line:#e5e5e5;--fg:#0a0a0a;--mut:#737373;--txt2:#3f3f46;--soft:#f7f7f3;--pri:#0b3a28;
 --em:#009966;--emd:#047857;--embg:#d0fae5;--emt:#f0fdf7;--act:#e5f6eb;--actb:#00a63e;--deep:#002c22;
 --amb:#92400e;--ambbg:#fef3c7;--ambl:#f59e0b;--ambt:#fffbeb;--rose:#be123c;--rosebg:#fff1f2;--red:#e7000b;
 --f:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -17,49 +17,28 @@ body{font-family:var(--f);color:var(--fg);background:var(--bg);font-size:14px;li
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 svg{flex:none}
-.app{display:flex;min-height:100vh}
-/* ---------- menú izquierdo (igual al Dashboard) ---------- */
-.side{width:256px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
-.side .logo{height:64px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);position:relative}
-.side .logo>svg{height:24px;width:140px}
-.side .plegar{position:absolute;right:-12px;top:52px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--mut);box-shadow:0 1px 2px rgba(0,0,0,.05);z-index:6}
-.side nav{flex:1;min-height:0;overflow-y:auto;padding:8px}
-.it{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:var(--txt2);font-size:15px;text-decoration:none;width:100%}
-.it:hover{background:#f4f4f5}
-.it.on{background:var(--act);color:#0d542b;font-weight:500}
-.it.on::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--actb)}
-.it span{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.it .bdg{flex:none;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--ambl);color:#fff;font-size:10px;font-weight:700}
-.it .ext{opacity:.6}
-.side .lbl{padding:4px 12px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
-.ctx{display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);width:100%;text-align:left}
-.ctx i{width:36px;height:36px;border-radius:10px;background:var(--act);color:var(--emd);display:grid;place-items:center}
-.ctx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctx small{display:block;font-size:12px;color:var(--mut)}
-.ctx small em{font-style:normal;color:var(--em);font-weight:500}
-.ctx div{flex:1;min-width:0}
-.sep{height:1px;background:var(--line);margin:12px 0}
-.grp{display:flex;align-items:center;width:100%;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
-.grp span{flex:1;text-align:left}
-.side .pie{border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:2px}
-.plan{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;background:#f6ecff;color:#8200db;font-size:13px;font-weight:600}
-.quien{padding:4px 12px 2px}.quien b{display:block;font-size:12px;font-weight:500}.quien small{display:block;font-size:11px;color:var(--mut)}
-.it.salir{color:#e7000b}
-/* ---------- barra de arriba ---------- */
-.cuerpo{flex:1;min-width:0;display:flex;flex-direction:column}
-.barra{height:64px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 24px;position:sticky;top:0;z-index:5}
-.cuad{width:36px;height:36px;border-radius:10px;background:#f4f4f5;color:#52525b;display:grid;place-items:center;font-size:12px;font-weight:600}
-.barra .org{font-size:16px;font-weight:600}
-.barra .gris{color:#a1a1aa;display:grid}
-.barra .torneo b{display:block;font-size:15px;font-weight:500;line-height:1.2}
-.barra .torneo small{display:block;font-size:12px;color:var(--mut)}
-.barra .torneo small em{font-style:normal;color:var(--em)}
-.barra .esp{flex:1}
-.barra .ico{width:36px;height:36px;display:grid;place-items:center;color:#52525b;border-radius:8px}
-.sinc{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:#ecfdf5;color:var(--emd);font-size:13px;font-weight:500}
-.yo{width:36px;height:36px;border-radius:50%;background:#f4f4f5;display:grid;place-items:center;font-size:13px;font-weight:600;color:#3f3f46}
+/* ---------- cabecera del comité (colores de la app del torneo) ---------- */
+.cab{background:var(--verde);color:#fff;position:sticky;top:0;z-index:5}
+.cab .in{max-width:1440px;margin:0 auto;padding:0 24px}
+.cab .f1{height:64px;display:flex;align-items:center;gap:16px}
+.cab .logo svg{display:block;height:22px;width:auto}
+.cab .div{width:1px;height:30px;background:rgba(255,255,255,.18)}
+.cab .torneo{min-width:0}
+.cab .torneo b{display:block;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap}
+.cab .torneo small{display:block;font-size:12.5px;color:rgba(255,255,255,.66);white-space:nowrap}
+.cab .esp{flex:1}
+.sinc{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:99px;background:rgba(184,240,43,.13);color:var(--lima);font-size:13px;font-weight:600;white-space:nowrap}
+.sinc i{width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 3px rgba(184,240,43,.25)}
+a.mapa{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.26);color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+a.mapa:hover{background:rgba(255,255,255,.08)}
+.cab nav{display:flex;gap:4px;height:48px;align-items:stretch}
+.cab nav button{display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px;font-weight:600;color:rgba(255,255,255,.7);border-bottom:3px solid transparent;margin-bottom:-1px}
+.cab nav button:hover{color:#fff}
+.cab nav button[aria-pressed="true"]{color:#fff;border-bottom-color:var(--lima)}
+.cab nav .n{min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.cab nav .n.amb{background:var(--ambl);color:#1c1300}
 /* ---------- contenido ---------- */
-main{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+main{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0;max-width:1440px;margin:0 auto}
 .tarjeta{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -18px rgba(0,0,0,.18)}
 .avance{display:flex;align-items:center;gap:24px;padding:20px 20px 20px 22px}
 .avance .tx{flex:1;min-width:0}
@@ -72,18 +51,13 @@ main{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .btn:hover{background:#f7f7f5}
 .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
-.btn.pri:hover{background:#2b2b2b}
+.btn.pri:hover{background:#0f4a33}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.peq{height:34px;padding:0 12px;font-size:13px}
 .btn.verde{background:#ecfdf5;border-color:#a4f4cf;color:var(--emd);box-shadow:none}
 .btn.verde:hover{background:#d0fae5}
 .demo{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:99px;background:#f6ecff;border:1px solid #e9d4ff;color:#8200db;font-size:12.5px;font-weight:600}
 .demo:hover{background:#efdfff}
-.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid #efefea}
-.seg button{flex:1;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#52525b;font-weight:500}
-.seg button[aria-pressed="true"]{background:#fff;color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.seg .n{min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:#eeeeea;color:#52525b;font-size:12px;font-weight:600;display:grid;place-items:center}
-.seg .n.amb{background:var(--ambbg);color:var(--amb)}
 .fila-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .buscar{position:relative;width:320px;max-width:100%}
 .buscar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
@@ -204,15 +178,14 @@ table.res{width:100%;border-collapse:separate;border-spacing:0}
 .dlg h3{font-size:18px;font-weight:700}
 .dlg p{margin-top:8px;color:#52525b;font-size:14px}
 .dlg .acc{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-@media (max-width:1100px){.side{display:none}}
-@media (max-width:760px){main{padding:14px}.barra{padding:0 12px}.barra .torneo small,.barra .ico,.sinc{display:none}.avance{flex-direction:column;align-items:stretch}.acciones{justify-content:flex-start}.seg button{font-size:13px}}
+@media (max-width:980px){.sinc,.cab .div,.cab .torneo small{display:none}}
+@media (max-width:760px){main{padding:14px}.cab .in{padding:0 12px}a.mapa span{display:none}.avance{flex-direction:column;align-items:stretch}.acciones{justify-content:flex-start}.cab nav button{font-size:14px;padding:0 10px}}
 :focus-visible{outline:2px solid var(--actb);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="side" aria-label="Menú del Dashboard">
-    <div class="logo"><svg role="img" aria-label="CourtBit" id="Capa_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="88 221 990 170">
+<header class="cab"><div class="in">
+  <div class="f1"><span class="logo"><svg role="img" aria-label="CourtBit" id="Capa_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="80 220 990 180">
   
   <defs>
     <style>
@@ -257,7 +230,7 @@ table.res{width:100%;border-collapse:separate;border-spacing:0}
       }
 
       .st10 {
-        fill: #1f3d53;
+        fill: #ffffff;
       }
 
       .st11 {
@@ -315,15 +288,11 @@ table.res{width:100%;border-collapse:separate;border-spacing:0}
       <rect class="st12" x="253.25" y="345.83" width="10.34" height="12.35"/>
     </g>
   </g>
-</svg><button class="plegar" aria-label="Plegar menú" data-nada><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button></div>
-    <nav id="menu"></nav>
-    <div class="pie" id="menu-pie"></div>
-  </aside>
-  <div class="cuerpo">
-    <header class="barra" id="barra"></header>
-    <main id="main" tabindex="-1"></main>
-  </div>
-</div>
+</svg></span><span class="div"></span><span class="torneo"><b>Torneo Anual de Golf</b><small>Club de Golf Atlas · Comité del torneo · demostración</small></span><span class="esp"></span>
+    <span class="sinc" title="Lo que los jugadores anotan en la app llega aquí al momento"><i></i>Sincronizado con la app</span><a class="mapa" id="mapa" href="../index.html" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Ver mapa en vivo</span></a></div>
+  <nav id="tabs" aria-label="Secciones"></nav>
+</div></header>
+<main id="main" tabindex="-1"></main>
 <div id="avisos" aria-live="polite"></div>
 <div id="capa"></div>
 <script>
@@ -447,28 +416,19 @@ const cuenta = () => { const l = J.filter(lista), cel = l.filter((j) => j.t.cel)
 const hora = (t) => new Date(t).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
 const hace = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'hace un momento' : m === 1 ? 'hace 1 min' : m < 60 ? `hace ${m} min` : hora(t); };
 
-function menu() {
-  const it = (t, i, extra = '', on = false) => `<button class="it${on ? ' on' : ''}" ${on ? 'aria-current="page"' : 'data-nada'}>${ic(i, 20)}<span>${t}</span>${extra}</button>`;
-  const n = REV.length;
-  $('#menu').innerHTML = `${it('Competencias', 'grid')}<p class="lbl" style="margin-top:4px">Cambiar contexto</p>
-  <button class="ctx" data-nada><i>${ic('trophy', 18)}</i><div><b>Torneo Anual de Golf</b><small><em>● Activo</em> · demostración</small></div>${ic('updown', 15)}</button>
-  ${it('Inscripciones', 'userplus')}${it('Grupos y Resultados', 'branch', n ? `<b class="bdg" aria-label="${n} por revisar">${n}</b>` : '', true)}${it('Calendario', 'calclock')}${it('En vivo', 'radio')}${it('Marcador en vivo', 'marcador', `<i class="ext">${ic('ext', 14)}</i>`)}${it('Multimedia', 'image')}${it('Ajustes', 'settings')}
-  <div class="sep"></div>${['Organización', 'Negocio', 'Administración'].map((t) => `<button class="grp" data-nada><span>${t}</span>${ic('right', 14)}</button>`).join('')}`;
-  $('#menu-pie').innerHTML = `<button class="plan" data-nada>${ic('building', 15)}Plan Enterprise</button>${it('Soporte', 'help')}<div class="quien"><b>Comité del torneo</b><small>demostración</small></div><button class="it salir" data-nada>${ic('logout', 20)}<span>Cerrar sesión</span></button>`;
-  $('#barra').innerHTML = `<span class="cuad">CA</span><span class="org">Club de Golf Atlas</span><span class="gris">${ic('updown', 15)}</span><span class="gris">${ic('right', 15)}</span>
-  <span class="cuad">${ic('trophy', 17)}</span><span class="torneo"><b>Torneo Anual de Golf</b><small><em>●</em> Activo · demostración</small></span><span class="gris">${ic('updown', 15)}</span>
-  <span class="esp"></span><button class="ico" aria-label="Tema" data-nada>${ic('sun', 18)}</button><button class="ico" aria-label="Idioma" data-nada>${ic('globe', 18)}</button><span class="sinc">${ic('cloud', 16)}Sincronizado</span><span class="yo">CT</span>`;
+function pestanas() {
+  const c = cuenta(), on = ui.cap ? 'tarjetas' : ui.tab;
+  $('#tabs').innerHTML = [['tarjetas', 'Tarjetas', G.length], ['revisar', 'Por revisar', c.rev], ['resultados', 'Resultados', null]]
+    .map(([id, t, n]) => `<button data-tab="${id}" aria-pressed="${on === id}">${t}${n != null ? `<span class="n${id === 'revisar' && n ? ' amb' : ''}">${n}</span>` : ''}</button>`).join('');
 }
 
 function pinta() {
-  menu(); const c = cuenta(), m = $('#main');
+  pestanas(); const c = cuenta(), m = $('#main');
   if (ui.cap) { m.innerHTML = vCaptura(); return; }
-  const tabs = [['tarjetas', 'Tarjetas', G.length], ['revisar', 'Por revisar', c.rev], ['resultados', 'Resultados', null]];
   m.innerHTML = `<section class="tarjeta avance"><div class="tx"><h1>${c.listas} de ${J.length} tarjetas listas<small>${c.cel} firmadas en el celular · ${c.cap} capturadas de papel · ${c.falta} por capturar</small></h1>
     <div class="barra-av" role="img" aria-label="${c.listas} de ${J.length} tarjetas listas"><i class="cel" style="width:${c.cel / J.length * 100}%"></i><i style="width:${c.cap / J.length * 100}%"></i></div></div>
     <div class="acciones"><div class="desp"><button class="btn" data-act="historial" aria-expanded="${ui.menu === 'hist'}">${ic('history')}Historial</button>${ui.menu === 'hist' ? `<div class="menu hist">${HIST.slice().reverse().map((x) => `<p>${esc(x.t)}<small>${hace(x.h)}</small></p>`).join('')}</div>` : ''}</div>
     <button class="btn" data-act="excel">${ic('download')}Descargar Excel</button>${G.some(gFalta) ? `<button class="btn pri" data-act="capturar">${ic('clip')}Capturar tarjetas</button>` : ''}</div></section>
-  <div class="seg" role="tablist">${tabs.map(([id, t, n]) => `<button role="tab" aria-pressed="${ui.tab === id}" data-tab="${id}">${t}${n != null ? `<span class="n${id === 'revisar' && n ? ' amb' : ''}">${n}</span>` : ''}</button>`).join('')}</div>
   ${ui.tab === 'tarjetas' ? vTarjetas() : ui.tab === 'revisar' ? vRevisar() : vResultados()}`;
 }
 
@@ -557,7 +517,7 @@ function vResultados() {
     : `<div class="aviso amb">${ic('info', 18)}<div class="tx"><b>Resultados preliminares, sujetos a revisión final del comité.</b> ${falta ? `Para publicar los oficiales faltan ${falta}.` : 'Ya está todo: puedes publicar los resultados oficiales.'}</div>${falta && c.falta ? `<button class="demo" data-act="completar">${ic('wand', 14)}Demostración: capturar las que faltan</button>` : ''}</div>`;
   return `<div class="fila-h"><div class="desp"><button data-act="cat" aria-expanded="${ui.menu === 'cat'}" aria-haspopup="listbox"><i class="dot" style="background:${cat.c}"></i>Categoría ${esc(cat.n)}<small>${n(cat.id)} jugadores</small>${ic('down')}</button>
     ${ui.menu === 'cat' ? `<div class="menu" role="listbox">${DATOS.cats.map((k) => `<button role="option" aria-selected="${k.id === cat.id}" data-cat="${k.id}"><i class="dot" style="background:${k.c}"></i><span>Categoría ${esc(k.n)}</span><small>${n(k.id)}</small><span class="ck">${k.id === cat.id ? ic('check') : ''}</span></button>`).join('')}</div>` : ''}</div>
-    <span style="flex:1"></span><button class="btn" data-act="excel">${ic('download')}Descargar Excel</button><button class="btn pri" data-act="publicar" ${falta || ui.publicado ? 'disabled' : ''}>${ic('send')}${ui.publicado ? 'Publicados' : 'Publicar resultados oficiales'}</button></div>
+    <span style="flex:1"></span><button class="btn pri" data-act="publicar" ${falta || ui.publicado ? 'disabled' : ''}>${ic('send')}${ui.publicado ? 'Publicados' : 'Publicar resultados oficiales'}</button></div>
   ${aviso}
   <section class="tarjeta" style="overflow:hidden"><table class="res"><thead><tr><th class="pos">Lugar</th><th>Jugador</th><th>Grupo</th><th class="num">Ida</th><th class="num">Vuelta</th><th class="num">Total</th><th class="num">${cat.stb ? 'Puntos' : 'Al par'}</th><th>Tarjeta</th></tr></thead>
   <tbody>${f.map((x) => { const [t, , e] = estadoJ(x.j); return `<tr class="${x.c ? '' : 'inc'}"><td class="pos">${x.c ? (x.emp ? 'T' : '') + x.pos : '—'}</td><td><b>${esc(x.j.nom)}</b></td><td>${x.j.gr.n}</td><td class="num">${x.ida ?? '—'}</td><td class="num">${x.vue ?? '—'}</td><td class="num"><b>${x.tot ?? '—'}</b></td><td class="num"><b>${x.c ? cat.stb ? x.pts : alPar(x.dif) : '—'}</b></td>
@@ -584,9 +544,8 @@ const salir = (luego) => ui.cap && ui.cap.cambio ? ventana('¿Salir sin guardar?
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b || b.disabled) { if (ui.menu && !ev.target.closest('.menu')) { ui.menu = null; pinta(); } return; }
   const d = b.dataset;
-  if ('nada' in d) { aviso('En este prototipo solo funciona Grupos y Resultados.'); return; }
   if (ui.menu && !b.closest('.menu') && d.act !== 'historial' && d.act !== 'cat') ui.menu = null;
-  if (d.tab) { ui.tab = d.tab; pinta(); }
+  if (d.tab) salir(() => { ui.cap = null; ui.tab = d.tab; ui.menu = null; pinta(); scrollTo(0, 0); });
   else if (d.filtro) { ui.filtro = d.filtro; pinta(); }
   else if (d.cap) salir(() => abreCaptura(+d.cap));
   else if (d.cat) { ui.cat = d.cat; ui.menu = null; pinta(); }
